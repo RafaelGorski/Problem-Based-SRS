@@ -37,6 +37,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **Documentation and GitHub Pages refreshed.** Installation, writing-style, telemetry, and
+  release guidance now reflect the current plugin and Navigator. The site also fixes mobile
+  layout and navigation issues.
 - **Two-surface Copilot onboarding.** Installation guidance now separates the methodology
   skill from the Navigator extension and checks that both are available before `/live`.
 - **Weekly release reports use historical evidence.** Reports name their ISO-week UTC
