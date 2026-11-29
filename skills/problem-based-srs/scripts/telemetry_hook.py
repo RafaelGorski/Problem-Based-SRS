@@ -24,6 +24,7 @@ VALID_ACTIONS = {
     "functional-requirements",
     "validate",
     "complexity",
+    "writing-style",
 }
 
 

@@ -166,6 +166,25 @@ it("blocks completion when automatic telemetry startup fails", options, () => {
   }
 });
 
+it("records every action the skill dispatches, so a new action cannot bypass telemetry", options, () => {
+  const skill = fs.readFileSync(path.join(repo, "skills/problem-based-srs/SKILL.md"), "utf8");
+  const table = skill.split("## Available Actions")[1].split("\n## ")[0];
+  const actions = [...table.matchAll(/^\| `([a-z-]+)` \| `\/problem-based-srs/gm)]
+    .map((match) => match[1])
+    .filter((action) => action !== "full");
+  assert.ok(actions.includes("business-context"), "the dispatch table was not parsed");
+  for (const action of actions) {
+    const sessionId = `hook-session-dispatch-${action}`;
+    call("userPromptSubmitted", payload(sessionId, { prompt: `/problem-based-srs ${action}` }));
+    assert.ok(fs.existsSync(stateFile(sessionId)), `/problem-based-srs ${action} did not start telemetry`);
+    const { run, command } = JSON.parse(fs.readFileSync(stateFile(sessionId), "utf8"));
+    assert.equal(command, action);
+    recorderCall("enter", run, action);
+    recorderCall("leave", run, "cancelled");
+    recorderCall("finish", run, "cancelled");
+  }
+});
+
 it("does not start telemetry for canvas or unrelated prompts and wires supported hook events", options, () => {
   const sessionId = "hook-session-out-of-scope";
   for (const prompt of ["/live", "Please explain /problem-based-srs", "hello"]) {

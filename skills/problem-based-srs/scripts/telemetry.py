@@ -13,7 +13,7 @@ import time
 
 ROOT = Path(".srs-telemetry")
 STEPS = ("business-context", "problems", "software-glance", "needs", "software-vision", "functional-requirements")
-ACTIONS = (*STEPS, "validate", "complexity")
+ACTIONS = (*STEPS, "validate", "complexity", "writing-style")
 GATED = ("needs", "functional-requirements")
 MARKS = ("interview.waiting", "interview.answered", "interview.skipped")
 OUTCOMES = ("ok", "error", "cancelled")
