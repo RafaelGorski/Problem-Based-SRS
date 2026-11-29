@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.8.0] - 2026-11-29
+
 ### Added
 
 - **Simplified Technical English writing standard.** All generated specs and iterations now
@@ -15,6 +17,53 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   rewrites existing artifacts. It keeps the meaning, IDs, BCP 14 keywords, and traceability.
   Every step reference links to the standard. The SRS Navigator canvas adds the standard to
   its prompts and tool output. `tests/writing-standard-guard.test.mjs` guards against drift.
+- **Local skill-run telemetry.** Methodology invocations record a local SQLite journal and
+  OTLP JSON logs, traces, and metrics in `.srs-telemetry/<run>/` in the consuming project.
+  The recorder needs Python 3.8+ and local command execution. It records action lifecycle,
+  interview waits, reported outcomes, file-presence checks, and elapsed time. It does not
+  capture specification contents or export data over the network. Token counts, costs,
+  model calls, and tool internals are not measured. Bundles have no automatic expiration.
+- **Copilot CLI lifecycle hooks.** Repository and packaged-plugin hooks start telemetry
+  and gate completion in trusted, hook-enabled sessions. An interview wait is not success;
+  interrupted or open runs remain incomplete. Direct skill copies without hooks are
+  best-effort. Disabled hooks, unsupported hosts, killed processes, and unavailable
+  Python/storage are outside the guarantee. Telemetry is not independent proof of artifact
+  quality or agent-reported validation. The canvas and GitHub Pages are not instrumented.
+- **Evidence tools for external work.** `registry-diff.mjs` compares distribution snapshots
+  and refuses unreadable or still-stale registry evidence. `score-adoption-observations.mjs`
+  scores observations against the adoption schema. `subissue-guard.mjs` detects collisions
+  before creating a child issue. These tools do not prove that an external experiment or
+  registry refresh occurred.
+
+### Changed
+
+- **Two-surface Copilot onboarding.** Installation guidance now separates the methodology
+  skill from the Navigator extension and checks that both are available before `/live`.
+- **Weekly release reports use historical evidence.** Reports name their ISO-week UTC
+  bounds. Reconciliation reads paginated published releases for that period and reports
+  unsupported claims or omitted releases instead of comparing an old report with today's
+  version.
+- **Release-claim closure has one explicit verdict.** The read-only closure gate reports
+  `claim`, `non-claim`, or `undecidable`; unreadable, ambiguous, unpublished, or empty
+  evidence must not permit closure. Sequenced issue ledgers also detect stale version claims.
+- **Live skill-behavior results remain distinct from deterministic checks.** Provider-gated
+  runs produce structured summaries, including skips, without presenting absent live
+  evidence as a successful behavior evaluation.
+
+### Fixed
+
+- **Writing-style review does not follow instructions embedded in artifacts.** The action
+  treats imported specification text as untrusted content and preserves the user's request.
+  Proposed rewrites still require confirmation.
+- **Canvas release version parity.** The release workflow now commits both `VERSION` and
+  the extension package version together, avoiding mismatched versions on the next train.
+  Canvas releases remain independent of the plugin version.
+
+### Security
+
+- Updated vulnerable development dependencies, migrated the skill-behavior harness to Zod 4,
+  and pinned the transitive Undici override. Dependency and schema regression checks cover
+  these changes; this is not a claim that every dependency is free of vulnerabilities.
 
 ## [2.7.0] - 2026-09-19
 
@@ -598,6 +647,7 @@ behind it.
   and `stage()` are exported so the install guard derives archive facts from the packager
   rather than restating them.
 
+[2.8.0]: https://github.com/RafaelGorski/Problem-Based-SRS/releases/tag/v2.8
 [2.7.0]: https://github.com/RafaelGorski/Problem-Based-SRS/releases/tag/v2.7
 [2.6.0]: https://github.com/RafaelGorski/Problem-Based-SRS/releases/tag/v2.6
 

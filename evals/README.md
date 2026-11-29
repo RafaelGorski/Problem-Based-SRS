@@ -39,7 +39,7 @@ Pure `node --test` files with no external dependencies:
   - all relative links resolve on disk,
   - **canonical dotted ID notation** (`CP.01` → `CN.01.1` → `FR.01.1.1`) is declared
     and no file re-bans it or reverts a template to hyphen IDs, and
-  - per-action methodology tokens are present, and the orchestrator lists all 8
+  - per-action methodology tokens are present, and the orchestrator lists all
     named actions and routes each to its `reference/<action>.md`.
 - `tests/cases.test.mjs` — validates every live eval case **offline**: shape,
   unique names, the action it targets exists, its fixture exists, its prompt
