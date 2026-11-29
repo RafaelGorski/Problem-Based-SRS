@@ -82,10 +82,12 @@ action (or `full`) to orchestrate the complete methodology end-to-end.
 ### How actions are dispatched
 
 For an ordinary `/problem-based-srs` invocation (bare, `full`, or an individual methodology
-action), you MUST first read [the local recording protocol](TELEMETRY.md) and execute its
-`start` command before discovery. Record actual action boundaries, interview pauses, saves,
-validation and the terminal outcome as they happen, not retrospectively. Keep the same run
-across turns. This applies to the canonical skill, **not** `/live`, canvas tools or Pages.
+action), you MUST first read [the local recording protocol](TELEMETRY.md) and use the run
+automatically started by the Copilot CLI hooks when available. Without those hooks, execute
+the protocol's `start` command before discovery. Record actual action boundaries, interview
+pauses, saves, validation and the terminal outcome as they happen, not retrospectively. Keep
+the same run across turns. The Copilot stop hook blocks an unrecorded completion. This applies
+to the canonical skill, **not** `/live`, canvas tools or Pages.
 
 Each action's detailed, step-specific instructions live in a reference file next to
 this skill: **`reference/<action>.md`** (the file name IS the action). When the user

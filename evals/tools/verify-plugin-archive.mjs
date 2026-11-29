@@ -55,10 +55,13 @@ import {
 /** The manifest that makes an extracted directory a plugin rather than a folder of files. */
 export const MANIFEST = ".claude-plugin/plugin.json";
 
-// Runtime helpers are part of an AgentSkill install. Only the shipped recorder
-// is exempt: an accidental build script under the same directory still fails.
+// Runtime helpers are part of an AgentSkill install. Only the recorder and its
+// Copilot hook handler are exempt: accidental build scripts still fail.
 export function isPluginDevelopmentFile(file) {
-  return file !== "skills/problem-based-srs/scripts/telemetry.py" &&
+  return ![
+    "skills/problem-based-srs/scripts/telemetry.py",
+    "skills/problem-based-srs/scripts/telemetry_hook.py",
+  ].includes(file) &&
     (/(^|\/)(node_modules|evals|tests|scripts|dist|build|__pycache__|\.srs-telemetry)\//.test(file) ||
      /(^|\/)(package-lock\.json|\.gitignore)$/.test(file));
 }

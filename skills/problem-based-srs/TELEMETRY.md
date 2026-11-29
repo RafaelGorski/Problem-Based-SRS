@@ -1,6 +1,27 @@
 # Recording a methodology invocation
 
-The harness executing `SKILL.md` drives this lifecycle. No separate demo command, daemon,
+The harness executing `SKILL.md` drives this lifecycle. In Copilot CLI, the repository hook
+or installed-plugin hook starts a run automatically when `/problem-based-srs` is submitted.
+At the end of a turn, its stop hook checks the journal and blocks completion until the run is
+terminal or the last event is a recorded interview wait. If another turn still stops without
+recording progress, the hook marks the run cancelled and asks the model not to report success.
+On session end, unfinished runs are marked cancelled where the journal is available.
+
+Hooks also keep a short-lived local state file under the operating system's temporary
+directory, keyed by a one-way hash of the Copilot session and project path. It contains only
+the run ID and lifecycle state, not prompts, interview answers, artifact paths or contents.
+The state file is removed after a terminal run or normal session end.
+
+This is enforcement for **trusted, hook-enabled Copilot CLI sessions** using the repository
+hook or the packaged plugin. Repository hooks are not loaded in untrusted folders; hook
+settings or enterprise policy may disable or restrict them. A killed process, unavailable
+Python/storage, unsupported skill host, or hook timeout can still leave an open run; an open
+run is unknown/incomplete, never a verified success. Direct skill copies without the plugin
+or repository hooks remain best-effort. The hook starts and gates lifecycle evidence; it does
+not prove semantic quality, actual artifact authorship, or correctness of agent-reported
+validation.
+
+No separate demo command, daemon,
 API key, collector or Mountain installation is needed. Use a **local project directory** as the
 working directory on every call, even if the spec lives in a custom folder or the skill was
 installed elsewhere. Resolve [scripts/telemetry.py](scripts/telemetry.py) **beside the loaded
@@ -13,9 +34,11 @@ Substitute actual enum values and the returned run ID; never pass free text, the
 answers, artifact contents, an exception message or a secret as a recorder argument.
 Execute transitions sequentially, at the work boundary, and check each exit status.
 
-1. **Start once before discovery:** `REC start full` for bare or explicit `full`; for an
-   individual command use `REC start ACTION` (e.g. `REC start problems`). Save stdout's
-   `run` and `folder`; show the folder at the first pause and final handoff.
+1. **Start once before discovery:** the Copilot hook provides the run ID at its first
+   completion gate. Use that run; do not start a second one. Without hooks, use
+   `REC start full` for bare or explicit `full`; for an individual command use
+   `REC start ACTION` (e.g. `REC start problems`). Save stdout's `run` and `folder`; show
+   the folder at the first pause and final handoff.
    For a **new full invocation continuing an existing specification**, confirm the completed
    prefix and its gates using the prior artifacts and the user, then `REC resume-from RUN
    FIRST_REMAINING_STEP` before the first `enter`. Name a generation step, not `validate`.

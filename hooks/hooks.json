@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "hooks": {
+    "UserPromptSubmit": [
+      {
+        "type": "command",
+        "powershell": "$root = $env:PLUGIN_ROOT; if (-not $root) { $root = $env:COPILOT_PLUGIN_ROOT }; if (-not $root) { $root = $env:CLAUDE_PLUGIN_ROOT }; if (-not $root) { $root = (Get-Location).Path }; python -I \"$root\\skills\\problem-based-srs\\scripts\\telemetry_hook.py\" UserPromptSubmit plugin",
+        "bash": "root=\"${PLUGIN_ROOT:-${COPILOT_PLUGIN_ROOT:-${CLAUDE_PLUGIN_ROOT:-$PWD}}}\"; python3 -I \"$root/skills/problem-based-srs/scripts/telemetry_hook.py\" UserPromptSubmit plugin",
+        "timeoutSec": 10
+      }
+    ],
+    "Stop": [
+      {
+        "type": "command",
+        "powershell": "$root = $env:PLUGIN_ROOT; if (-not $root) { $root = $env:COPILOT_PLUGIN_ROOT }; if (-not $root) { $root = $env:CLAUDE_PLUGIN_ROOT }; if (-not $root) { $root = (Get-Location).Path }; python -I \"$root\\skills\\problem-based-srs\\scripts\\telemetry_hook.py\" Stop plugin",
+        "bash": "root=\"${PLUGIN_ROOT:-${COPILOT_PLUGIN_ROOT:-${CLAUDE_PLUGIN_ROOT:-$PWD}}}\"; python3 -I \"$root/skills/problem-based-srs/scripts/telemetry_hook.py\" Stop plugin",
+        "timeoutSec": 10
+      }
+    ],
+    "SessionEnd": [
+      {
+        "type": "command",
+        "powershell": "$root = $env:PLUGIN_ROOT; if (-not $root) { $root = $env:COPILOT_PLUGIN_ROOT }; if (-not $root) { $root = $env:CLAUDE_PLUGIN_ROOT }; if (-not $root) { $root = (Get-Location).Path }; python -I \"$root\\skills\\problem-based-srs\\scripts\\telemetry_hook.py\" SessionEnd plugin",
+        "bash": "root=\"${PLUGIN_ROOT:-${COPILOT_PLUGIN_ROOT:-${CLAUDE_PLUGIN_ROOT:-$PWD}}}\"; python3 -I \"$root/skills/problem-based-srs/scripts/telemetry_hook.py\" SessionEnd plugin",
+        "timeoutSec": 10
+      }
+    ]
+  }
+}
