@@ -84,10 +84,23 @@ describe("Copilot-first two-surface onboarding", () => {
     ]) {
       if (!telemetry.includes(limit)) gaps.push(`telemetry: missing ${limit}`);
     }
+    for (const [, hookPath] of docsHtml.matchAll(/<code>([^<]*hooks[^<]*\.json)<\/code>/g)) {
+      if (!fs.existsSync(path.join(repoRoot, hookPath))) gaps.push(`hooks: missing file ${hookPath}`);
+    }
+    if (!docsHtml.includes("<code>com.github.copilot/hooks/hooks.json</code>")) {
+      gaps.push("hooks: missing packaged Copilot hook path");
+    }
     return gaps;
   }
 
   describe("website methodology and evidence claims", () => {
+    it("negative control: a nonexistent packaged hook path is rejected", () => {
+      const staleDocs = docs.replace("com.github.copilot/hooks/hooks.json", "hooks/copilot-hooks.json");
+      const gaps = websiteContentGaps(landing, staleDocs);
+      assert.ok(gaps.includes("hooks: missing file hooks/copilot-hooks.json"));
+      assert.ok(gaps.includes("hooks: missing packaged Copilot hook path"));
+    });
+
     it("brand home links stay within the GitHub Pages project subpath", () => {
       const base = "https://rafaelgorski.github.io/Problem-Based-SRS/";
       for (const html of [landing, docs]) {
