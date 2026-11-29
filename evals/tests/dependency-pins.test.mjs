@@ -73,6 +73,11 @@ describe("canvas dependency overrides are actually applied", () => {
     // A lockfile generated from a different manifest is why the pin can look applied and
     // not be: npm only enforces overrides it was asked to resolve.
     assert.equal(
+      LOCK.version,
+      PKG.version,
+      "package-lock.json's root version must match package.json",
+    );
+    assert.equal(
       LOCK.packages?.[""]?.version,
       PKG.version,
       "package-lock.json is stale — regenerate it with `npm install`",

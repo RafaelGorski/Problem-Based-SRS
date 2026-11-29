@@ -122,6 +122,19 @@ describe("release-canvas.yml — the workflow's shape is readable", () => {
   });
 });
 
+describe("release-canvas.yml — version bump is committed", () => {
+  it("stages the bumped lockfile with the other version files", () => {
+    const commit = CANVAS_STEPS.find((step) => step.name === "Commit version bump and refreshed skills");
+    const gitAdd = commit?.command.match(/^\s*git\s+add\s+((?:[^\r\n]*\\\r?\n)*[^\r\n]*)/m);
+    assert.ok(gitAdd, "the release commit step must stage the version files");
+    assert.match(
+      gitAdd[1],
+      /(?:^|\s)\.github\/extensions\/srs-navigator\/package-lock\.json(?:\s|\\|$)/,
+      "the release commit must include the lockfile stamped by bump-version.mjs",
+    );
+  });
+});
+
 describe("release-canvas.yml — nothing is pushed before the artifact exists", () => {
   it("packages the extension before the first step that pushes", () => {
     const packageAt = firstStepMatching(CANVAS_STEPS, PACKAGES);
