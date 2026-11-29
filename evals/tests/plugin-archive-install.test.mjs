@@ -113,7 +113,10 @@ export function stagePluginArchive(dest, { includes, rootName }) {
   for (const rel of includes) {
     const src = path.join(repoRoot, rel);
     if (!fs.existsSync(src)) continue;
-    fs.cpSync(src, path.join(root, rel), { recursive: true });
+    fs.cpSync(src, path.join(root, rel), {
+      recursive: true,
+      filter: (entry) => path.basename(entry) !== ".srs-telemetry",
+    });
   }
   return root;
 }

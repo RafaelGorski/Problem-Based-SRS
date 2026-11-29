@@ -12,12 +12,14 @@ import time
 
 
 ROOT = Path(".srs-telemetry")
-ACTIONS = ("business-context", "problems", "software-glance", "needs",
-           "software-vision", "functional-requirements", "validate", "complexity")
+STEPS = ("business-context", "problems", "software-glance", "needs", "software-vision", "functional-requirements")
+ACTIONS = (*STEPS, "validate", "complexity")
+GATED = ("needs", "functional-requirements")
 MARKS = ("interview.waiting", "interview.answered", "interview.skipped")
 OUTCOMES = ("ok", "error", "cancelled")
 REASONS = ("missing-input", "read-failed", "write-failed", "validation-failed", "action-failed")
 USAGE = """telemetry.py start full|ACTION
+telemetry.py resume-from RUN FIRST_REMAINING_STEP
 telemetry.py enter RUN ACTION
 telemetry.py mark RUN interview.waiting|interview.answered|interview.skipped
 telemetry.py mark RUN artifact.saved ARTIFACT_ROOT FILE_WITHIN_ROOT
@@ -49,6 +51,8 @@ def snapshots(events, trace_id):
     first, last = events[0], events[-1]
     root = first["span"]
     logs, spans, starts, samples = [], [], {}, {}
+    resume_from = None
+    wait_start = None
 
     def measure(name, labels, value, duration=False):
         groups = samples.setdefault((name, duration), {})
@@ -58,6 +62,10 @@ def snapshots(events, trace_id):
     for row in events:
         event, stamp, span = row["event"], str(row["at"]), row["span"]
         labels = {"srs.command": first["action"]}
+        if event == "srs.run.resume_from":
+            resume_from = row["action"]
+        if resume_from:
+            labels["srs.resume.from"] = resume_from
         if span != root:
             labels["srs.action"] = row["action"]
         if row["outcome"]:
@@ -72,6 +80,10 @@ def snapshots(events, trace_id):
                      "body": {"stringValue": event}, "attributes": attrs})
         if event.endswith(".started"):
             starts[span] = row["at"]
+        elif event == "srs.interview.waiting":
+            wait_start = row["at"]
+        elif event == "srs.interview.answered":
+            measure("srs.interview.duration", labels, (row["at"] - wait_start) / 1e9, duration=True)
         elif event.endswith(".finished"):
             duration = (row["at"] - starts[span]) / 1e9
             completed = {"traceId": trace_id, "spanId": span, "kind": 1,
@@ -111,16 +123,43 @@ def snapshots(events, trace_id):
             "metrics.json": envelope("Metrics", "metrics", metrics)}
 
 
+def check_completion(rows, command):
+    steps = STEPS if command == "full" else (command,)
+    for row in rows:
+        if row["event"] == "srs.run.resume_from":
+            steps = STEPS[STEPS.index(row["action"]):]
+    required = [a for step in steps for a in ((step, "validate") if step in GATED else (step,))]
+    cursor, failures = 0, set()
+    for row in rows:
+        if row["event"] != "srs.action.finished":
+            continue
+        action, ok = row["action"], row["outcome"] == "ok"
+        if ok:
+            failures.discard(action)
+        else:
+            failures.add(action)
+        # Revisiting a generation step invalidates its downstream work. Ad hoc
+        # validations are observable but only satisfy a gate at its actual position.
+        if action in required and action != "validate":
+            cursor = min(cursor, required.index(action))
+        if required[cursor:cursor + 1] == [action] and ok:
+            cursor += 1
+    require(not failures, "unresolved failed or cancelled action")
+    require(cursor == len(required), "requested steps or mandatory gates not completed in order")
+
+
 def transition(rows, verb, args):
     first, last = rows[0], rows[-1]
     require(last["event"] != "srs.run.finished", "run already closed")
     root, command = first["span"], first["action"]
     active = last["span"] != root and last["event"] != "srs.action.finished"
+    if verb == "resume-from":
+        require(command == "full" and len(rows) == 1, "declare a resume point only before the first full-run action")
+        return "srs.run.resume_from", args[0], root, "", ""
     if verb == "enter":
         require(not active, "leave the active action before entering another")
         action = args[0]
-        require(command == "full" or command == action or
-                (action == "validate" and command in ("needs", "functional-requirements")),
+        require(command == "full" or command == action or (action == "validate" and command in GATED),
                 "action does not belong to this invocation")
         return "srs.action.started", action, secrets.token_hex(8), "", ""
     if verb == "mark":
@@ -142,11 +181,7 @@ def transition(rows, verb, args):
     if outcome == "ok":
         require(last["event"] == "srs.action.finished" and last["outcome"] == "ok",
                 "a successful run requires a completed action")
-        successful = [r["action"] for r in rows if r["event"] == "srs.action.finished" and r["outcome"] == "ok"]
-        require(command == "full" or command in successful, "requested action has not succeeded")
-        for index, action in enumerate(successful):
-            if action in ("needs", "functional-requirements"):
-                require(successful[index + 1:index + 2] == ["validate"], "missing mandatory validation gate")
+        check_completion(rows, command)
     return "srs.run.finished", command, root, outcome, reason
 
 
@@ -154,7 +189,7 @@ def atomic_json(path, value):
     fd, temp = tempfile.mkstemp(dir=path.parent)
     try:
         with os.fdopen(fd, "w", encoding="utf-8") as f:
-            json.dump(value, f, separators=(",", ":"), allow_nan=False)
+            json.dump(value, f, indent=2, allow_nan=False)
             f.write("\n")
             f.flush()
             os.fsync(f.fileno())
@@ -167,7 +202,7 @@ def plain_path(path, is_dir=False):
     info = path.lstat()
     linked = getattr(info, "st_file_attributes", 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT
     kind_ok = stat.S_ISDIR(info.st_mode) if is_dir else stat.S_ISREG(info.st_mode) and info.st_nlink == 1
-    require(not linked and kind_ok, "telemetry location must not be a link or special file")
+    require(not linked and kind_ok, "expected a plain directory or file, not a link or special file")
     return info
 
 
@@ -176,9 +211,9 @@ def check_artifact(root, file):
     require(not root.anchor and not file.anchor and ".." not in (*root.parts, *file.parts)
             and file.suffix.lower() == ".md", "expected a relative Markdown file inside a workspace artifact root")
     target = root / file
-    for parent in reversed(target.parents):
-        plain_path(parent, is_dir=True)
     try:
+        for parent in reversed(target.parents):
+            plain_path(parent, is_dir=True)
         info = plain_path(target)
     except FileNotFoundError:
         raise RecorderError("artifact not found; no save recorded") from None
@@ -197,6 +232,7 @@ def record(argv):
         require(re.fullmatch("[0-9a-f]{32}", key), "expected a 32-character run ID")
         trace_id = key
         require((verb == "status" and not args)
+                or (verb == "resume-from" and len(args) == 1 and args[0] in STEPS[1:])
                 or (verb == "enter" and len(args) == 1 and args[0] in ACTIONS)
                 or (verb == "mark" and len(args) == 1 and args[0] in MARKS)
                 or (verb == "mark" and len(args) == 3 and args[0] == "artifact.saved")

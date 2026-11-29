@@ -16,6 +16,12 @@ Execute transitions sequentially, at the work boundary, and check each exit stat
 1. **Start once before discovery:** `REC start full` for bare or explicit `full`; for an
    individual command use `REC start ACTION` (e.g. `REC start problems`). Save stdout's
    `run` and `folder`; show the folder at the first pause and final handoff.
+   For a **new full invocation continuing an existing specification**, confirm the completed
+   prefix and its gates using the prior artifacts and the user, then `REC resume-from RUN
+   FIRST_REMAINING_STEP` before the first `enter`. Name a generation step, not `validate`.
+   The reported checkpoint is not a span or proof of earlier execution. The remaining
+   ordered suffix and its gates must still complete. Do not use this to skip work in a
+   fresh project or on return from a paused interview in the same run.
 2. **Before each action:** `REC enter RUN ACTION`, then read its mandatory reference and
    perform the actual work. Do not start nested runs. For each required Discovery Interview
    round call `REC mark RUN interview.waiting` **before** asking and wait; call
@@ -59,13 +65,15 @@ transition.
 |---|---|
 | `logs.json` | Chronological `logRecords`. The last event distinguishes a wait, a completed step, a failure and a finished invocation. A missing terminal event means unfinished/unknown, not success. |
 | `traces.json` | A run span and child action spans share `traceId`; match `spanId` to logs. Only ended spans are exported. An interrupted or waiting action is visible in logs without a fictional end time. |
-| `metrics.json` | Per-run cumulative event counters (`srs.run.started`, `srs.action.finished`, `srs.artifact.saved`, interview events, etc.) and wall-time histograms (`srs.run.duration`, `srs.action.duration`, seconds). Labels use bounded action, command, outcome and error categories; exemplars link to spans. |
+| `metrics.json` | Per-run cumulative event counters (`srs.run.started`, `srs.action.finished`, `srs.artifact.saved`, interview events, etc.) and wall-time histograms (`srs.run.duration`, `srs.action.duration`, `srs.interview.duration`, seconds). Unanswered waits have no fabricated duration. Labels use bounded categories; exemplars link to spans. |
 | `run.sqlite3` | Authoritative local event journal. Keep it with the snapshots for resuming and repairing exports. |
 
 Following Mountain's [agent-harness-metrics skill](https://github.com/RafaelGorski/mountain/blob/807ec432f3baead785d39b6711bff23f8e7161ff/skills/agent-harness-metrics/SKILL.md)
-(`skill://agent-harness-metrics/SKILL.md`), keep every started attempt in the denominator,
-including failed, cancelled and unfinished attempts. Inspect delays and interview rounds alongside
-outcomes. `srs.evidence.source=file-presence` proves a nonempty artifact existed **at the check**;
+(`skill://agent-harness-metrics/SKILL.md`), use **all terminal runs**, including failed and
+cancelled, as the denominator for verified completion. Use **all started runs** for run
+disposition, reporting still-open attempts separately. If no runs are terminal the rate
+is unavailable, not zero. Inspect interview delays and rounds alongside outcomes.
+`srs.evidence.source=file-presence` proves a nonempty artifact existed **at the check**;
 it does not prove a new write, authorship, unique file count or quality. Other events,
 including `ok` and validation results, are `agent-lifecycle`: **reported outcomes**, not
 independently verified successes. Do not count a run with no independent validation as

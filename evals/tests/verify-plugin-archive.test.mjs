@@ -262,6 +262,13 @@ describe("CANARIES — each gate rejects the defect it exists to catch", () => {
     assert.equal(record.ok, false);
     assert.ok(failed(record, "carries-no-development-tooling"));
   });
+
+  it("rejects a local telemetry journal anywhere in a distributed tree", () => {
+    const record = verifyPluginArchive(fixture("leaked-run", {
+      ...healthyArchive(), "problem-based-srs/skills/problem-based-srs/.srs-telemetry/run/run.sqlite3": "private",
+    }));
+    assert.ok(failed(record, "carries-no-development-tooling"));
+  });
 });
 
 /* ---------------------------------------------------------- the archive we really ship */
@@ -280,10 +287,19 @@ describe("the archive this repository packages passes", () => {
     }
     const out = path.join(tmp, "real-zip");
     fs.mkdirSync(out, { recursive: true });
+    // Model a developer running the installed recorder from within a plugin's
+    // own tree. The packager must not distribute local evidence even in this case.
+    const source = path.join(tmp, "build-source");
+    for (const rel of [".claude-plugin", "agents", "skills", "scripts/build-plugin.py", "settings.json", "LICENSE"]) {
+      fs.cpSync(path.join(repoRoot, rel), path.join(source, rel), { recursive: true });
+    }
+    const localOnly = path.join(source, "skills/problem-based-srs/.srs-telemetry/run");
+    fs.mkdirSync(localOnly, { recursive: true });
+    fs.writeFileSync(path.join(localOnly, "logs.json"), "not for release");
     const res = spawnSync(
       python,
-      ["-B", path.join(repoRoot, "scripts/build-plugin.py"), "package", "--out-dir", out],
-      { encoding: "utf8", cwd: repoRoot, env: { ...process.env, PYTHONDONTWRITEBYTECODE: "1" } },
+      ["-B", path.join(source, "scripts/build-plugin.py"), "package", "--out-dir", out],
+      { encoding: "utf8", cwd: source, env: { ...process.env, PYTHONDONTWRITEBYTECODE: "1" } },
     );
     assert.equal(res.status, 0, `packaging failed:\n${res.stdout ?? ""}${res.stderr ?? ""}`);
 

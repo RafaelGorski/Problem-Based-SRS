@@ -305,6 +305,8 @@ def package(version: str, out_dir: Path) -> Path:
                 file_count += 1
             else:
                 for path in sorted(src.rglob("*")):
+                    if ".srs-telemetry" in path.relative_to(src).parts:
+                        continue
                     if path.is_file():
                         arcname = f"{name}/{path.relative_to(REPO_ROOT).as_posix()}"
                         zf.write(path, arcname)

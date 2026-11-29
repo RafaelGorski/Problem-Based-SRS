@@ -59,7 +59,7 @@ export const MANIFEST = ".claude-plugin/plugin.json";
 // is exempt: an accidental build script under the same directory still fails.
 export function isPluginDevelopmentFile(file) {
   return file !== "skills/problem-based-srs/scripts/telemetry.py" &&
-    (/(^|\/)(node_modules|evals|tests|scripts|dist|build|__pycache__)\//.test(file) ||
+    (/(^|\/)(node_modules|evals|tests|scripts|dist|build|__pycache__|\.srs-telemetry)\//.test(file) ||
      /(^|\/)(package-lock\.json|\.gitignore)$/.test(file));
 }
 
