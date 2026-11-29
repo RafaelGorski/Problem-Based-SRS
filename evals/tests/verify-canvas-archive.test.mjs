@@ -41,6 +41,17 @@ describe("verify-canvas-archive", () => {
     assert.ok(record.observed.entries > 0);
   });
 
+  it("allows linked support scripts nested under the bundled skill directory", async () => {
+    const record = await verifyCanvasArchive(archive("skill-support", {
+      "skills/problem-based-srs.md": "[protocol](TELEMETRY.md)\n",
+      "skills/TELEMETRY.md": "[recorder](scripts/telemetry.py)\n",
+      "skills/scripts/telemetry.py": "local runtime support\n",
+    }));
+    assert.equal(record.ok, true);
+    assert.equal(record.checks.find((c) => c.id === "carries-no-development-artifacts").ok, true);
+    assert.equal(record.links.broken.length, 0);
+  });
+
   it("rejects the known bad published shape", async () => {
     const record = await verifyCanvasArchive(archive("bad", {
       "node_modules/playwright/index.js": "bad",

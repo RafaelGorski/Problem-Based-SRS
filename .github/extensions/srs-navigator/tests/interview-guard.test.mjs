@@ -111,6 +111,8 @@ describe("Discovery Interview guard: bundled canvas skills stay in sync", () => 
   // the shipped canvas skill drifts. Assert byte-for-byte parity.
   const bundledToCanonical = {
     "problem-based-srs.md": resolve(canonicalDir, "SKILL.md"),
+    "TELEMETRY.md": resolve(canonicalDir, "TELEMETRY.md"),
+    "scripts/telemetry.py": resolve(canonicalDir, "scripts/telemetry.py"),
     ...Object.fromEntries(
       STEP_FILES.map((s) => [`${s}.md`, resolve(referenceDir, `${s}.md`)]),
     ),

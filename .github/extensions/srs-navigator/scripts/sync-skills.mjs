@@ -42,13 +42,18 @@ const FILES = [
   "live.md",
   "crm-example.md",
   "microer-example.md",
+  "TELEMETRY.md",
 ];
+const SUPPORT_FILES = ["scripts/telemetry.py"];
 
 async function main() {
-  console.log(`Refreshing ${FILES.length} bundled skills from ${repoRoot} ...`);
+  console.log(
+    `Refreshing ${FILES.length} bundled methodology docs and ${SUPPORT_FILES.length} support files from ${repoRoot} ...`,
+  );
 
   const result = await syncSkillsLocal({
     files: FILES,
+    supportFiles: SUPPORT_FILES,
     skillsDir,
     repoRoot,
     readFileImpl: readFile,

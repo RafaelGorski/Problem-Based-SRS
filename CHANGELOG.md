@@ -61,6 +61,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Canvas release version parity.** The release workflow now commits both `VERSION` and
   the extension package version together, avoiding mismatched versions on the next train.
   Canvas releases remain independent of the plugin version.
+- **Standalone Navigator archives carry telemetry support.** Bundled methodology guidance
+  links to `TELEMETRY.md` and its local recorder. Both files now ship with the extension,
+  and archive checks allow runtime scripts under the bundled skill without including
+  maintainer scripts.
 
 ### Security
 

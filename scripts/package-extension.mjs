@@ -25,7 +25,7 @@ import {
 } from "node:fs";
 import { execFileSync, execSync } from "node:child_process";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { dirname, resolve } from "node:path";
+import { dirname, relative, resolve } from "node:path";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const repoRoot = resolve(__dirname, "..");
@@ -40,7 +40,7 @@ export const ARCHIVE_ROOT = "srs-navigator";
 
 // Paths (relative to the extension dir) that must never be packaged.
 //
-// `scripts/` is maintainer tooling, not runtime: record-demo drives Playwright,
+// The extension-root `scripts/` directory is maintainer tooling: record-demo drives Playwright,
 // serve-canvas backs the e2e runner, serve-site previews the docs, and sync-skills reads
 // <repoRoot>/skills/, which a standalone install does not have. Nothing in extension.mjs,
 // lib/, or copilot-extension.json imports any of it.
@@ -99,8 +99,11 @@ export function stage(stageRoot) {
   cpSync(extDir, dest, {
     recursive: true,
     filter: (src) => {
-      const name = src.split(/[\\/]/).pop();
-      if (EXCLUDE.has(name)) return false;
+      const parts = relative(extDir, src).split(/[\\/]/);
+      // Excluded directory names only apply at the extension root; bundled skills can
+      // carry their own runtime support files in nested directories.
+      if (EXCLUDE.has(parts[0])) return false;
+      const name = parts[parts.length - 1];
       if (EXCLUDE_FILES.has(name)) return false;
       return true;
     },
