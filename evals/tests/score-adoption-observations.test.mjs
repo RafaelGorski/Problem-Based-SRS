@@ -45,6 +45,22 @@ function fixture() {
   };
 }
 
+function openWindowFixture() {
+  const record = fixture();
+  const day = 24 * 60 * 60 * 1000;
+  const offset = Date.now() - day - Date.parse(record.contractSnapshot.observationStart);
+  const shift = (timestamp) => new Date(Date.parse(timestamp) + offset).toISOString();
+  for (const key of ["preregisteredAt", "observationStart", "observationEnd"]) {
+    record.contractSnapshot[key] = shift(record.contractSnapshot[key]);
+  }
+  for (const observation of record.observations) {
+    for (const key of ["observedAt", "startedAt", "finishedAt", "firstTraceAt", "liveOpenedAt"]) {
+      observation[key] = shift(observation[key]);
+    }
+  }
+  return record;
+}
+
 describe("frozen adoption scoring", () => {
   it("counts one independently evidenced signal and reproduces the stored outcome", () => {
     const record = fixture();
@@ -127,6 +143,7 @@ describe("frozen adoption scoring", () => {
     try {
       fs.writeFileSync(file, JSON.stringify(fixture()));
       assert.equal(main([file], now), 0);
+      fs.writeFileSync(file, JSON.stringify(openWindowFixture()));
       assert.equal(main([file]), 1);
       const record = fixture();
       record.observations = [];
@@ -144,7 +161,7 @@ describe("frozen adoption scoring", () => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), "srs-adoption-cli-"));
     const file = path.join(dir, "observations.json");
     try {
-      fs.writeFileSync(file, JSON.stringify(fixture()));
+      fs.writeFileSync(file, JSON.stringify(openWindowFixture()));
       const blocked = spawnSync(process.execPath, [script, file], { encoding: "utf8" });
       assert.equal(blocked.status, 1);
       assert.match(blocked.stdout, /"classification": "blocked"/);
