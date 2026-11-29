@@ -36,6 +36,7 @@ const FILES = [
   "software-vision.md",
   "functional-requirements.md",
   "complexity.md",
+  "writing-style.md",
   "problem-based-srs.md",
   "validate.md",
   "live.md",

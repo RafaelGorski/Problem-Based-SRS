@@ -12,6 +12,7 @@ The repository follows the **[AgentSkills](https://agentskills.io)** standard an
 2. **Lightweight Methodology**: Favor simplicity over complex frameworks
 3. **AI-Native Design**: Content designed for consumption by AI agents (following AgentSkills standard)
 4. **Practical Guidance**: Focus on actionable skills and templates
+5. **Plain Language**: Write specs and iterations in plain English that follows ASD-STE100 Simplified Technical English as the guideline
 
 ## Compatibility Priority (GHCP → Claude)
 
@@ -38,6 +39,7 @@ Problem-Based-SRS/
 │           ├── functional-requirements.md  # Step 5: HOW
 │           ├── validate.md                 # Traceability validation (ZigZag)
 │           ├── complexity.md               # Optional: Axiomatic Design
+│           ├── writing-style.md            # STE (ASD-STE100) writing standard for all steps
 │           ├── live.md                     # Launch the SRS Navigator canvas (UX)
 │           └── {crm,microer}-example.md    # Case study walkthroughs
 ├── .github/extensions/

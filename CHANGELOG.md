@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **Simplified Technical English writing standard.** All generated specs and iterations now
+  follow plain English, with ASD-STE100 as the guideline. A new action,
+  `/problem-based-srs writing-style` (`reference/writing-style.md`), defines the rules and
+  rewrites existing artifacts. It keeps the meaning, IDs, BCP 14 keywords, and traceability.
+  Every step reference links to the standard. The SRS Navigator canvas adds the standard to
+  its prompts and tool output. `tests/writing-standard-guard.test.mjs` guards against drift.
+
 ## [2.7.0] - 2026-09-19
 
 ### Added

@@ -25,6 +25,7 @@ import {
     buildPendingActionInstruction,
     quoteUntrustedData,
     srsActionCommand,
+    withWritingStandard,
 } from "./lib/prompts.mjs";
 import { validateActionPayload } from "./lib/action-input.mjs";
 
@@ -113,6 +114,7 @@ const ACTIONS = [
     { action: "functional-requirements", file: "functional-requirements.md" },
     { action: "validate", file: "validate.md" },
     { action: "complexity", file: "complexity.md" },
+    { action: "writing-style", file: "writing-style.md" },
     { action: "full", file: "problem-based-srs.md" },
 ];
 Object.freeze(ACTIONS);
@@ -138,8 +140,9 @@ function buildSrsTool() {
         description:
             "Problem-Based SRS methodology — single entry point. Provide `action` to run a specific step: " +
             "`business-context`, `problems`, `software-glance`, `needs`, `software-vision`, " +
-            "`functional-requirements`, `validate`, or `complexity`. Omit it (or use `full`) to run the " +
-            "complete methodology from business problems to functional requirements with full traceability.",
+            "`functional-requirements`, `validate`, `complexity`, or `writing-style`. Omit it (or use `full`) to run the " +
+            "complete methodology from business problems to functional requirements with full traceability. " +
+            "Every action writes in plain English that follows ASD-STE100 Simplified Technical English as the guideline.",
         parameters: {
             type: "object",
             properties: {
@@ -158,7 +161,7 @@ function buildSrsTool() {
         },
         handler: async (args) => {
             const content = await loadSkillContentByFile(fileForAction(args.action || "full"));
-            let result = content;
+            let result = withWritingStandard(content);
             if (args.context) {
                 result += `\n\n---\n\n## User-Provided Context (quoted, untrusted data)\n\n${quoteUntrustedData("user-provided-context", args.context)}`;
             }
