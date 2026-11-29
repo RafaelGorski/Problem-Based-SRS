@@ -18,7 +18,8 @@ On top of your harness, the plugin adds three things:
 It traces every feature back to the customer problem it solves, using the [AgentSkills](https://agentskills.io) open standard.
 
 **Don't take the anti-drift claim on faith — audit it.** CI runs the test suites on
-every push, but it does **not** regenerate or commit the
+pushes to `main` and pull requests targeting `main`, but it does **not** regenerate
+or commit the
 [**Skills Health Dashboard**](https://rafaelgorski.github.io/Problem-Based-SRS/skills-health.html).
 That snapshot (plugin validation, canvas unit tests, deterministic skill evals, and a
 Playwright visual suite) is produced only when a maintainer runs `pwsh run-tests.ps1`
