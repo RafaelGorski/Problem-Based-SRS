@@ -927,7 +927,7 @@
 @media (min-width: 940px) {
     .docs-grid { grid-template-columns: 244px minmax(0, 1fr); gap: var(--space-2xl); align-items: start; }
 }
-.docs-grid [id] { scroll-margin-top: 5.5rem; }
+.docs-grid [id] { scroll-margin-top: calc(var(--nav-h, 5.5rem) + var(--space-md)); }
 
 /* Sidebar */
 .docs-sidebar { min-width: 0; }

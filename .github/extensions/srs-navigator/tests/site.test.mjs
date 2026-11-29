@@ -102,6 +102,12 @@ test.describe('Documentation — current methodology actions', () => {
       await page.locator('#docs-nav a[href="#skill-writing-style"]').click();
       await expect(page.locator('#skill-writing-style')).toBeInViewport();
       await expect(page.locator('#skill-writing-style')).toContainText('Confirm proposed rewrites with the user');
+      // The sticky nav wraps on narrow screens; the command must land below it, not under it.
+      const command = page.locator('#skill-writing-style .feat-cmd');
+      await expect.poll(async () => {
+        const [navBox, cmdBox] = await Promise.all([page.locator('.site-nav').boundingBox(), command.boundingBox()]);
+        return cmdBox.y - (navBox.y + navBox.height);
+      }, { timeout: 5000 }).toBeGreaterThanOrEqual(0);
       await page.screenshot({ path: shot(`docs-writing-style-${width}.png`) });
 
       if (await toggle.isVisible()) await toggle.click();
