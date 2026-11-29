@@ -44,6 +44,20 @@ export function rangeFloor(range) {
 }
 
 describe("canvas dependency overrides are actually applied", () => {
+  test("all Undici and Zod copies meet the security advisory floors", () => {
+    for (const [name, floor] of [["undici", "7.30.1"], ["zod", "4.6.6"]]) {
+      const versions = resolvedVersions(LOCK, name);
+      assert.ok(versions.length > 0, `expected ${name} in the behavior harness dependency tree`);
+      assert.deepEqual(
+        versions.filter((version) => compareVersions(version, floor) < 0),
+        [],
+        `${name} must resolve to ${floor} or later throughout the lockfile`,
+      );
+    }
+    assert.ok(compareVersions(rangeFloor(PKG.overrides.undici), "7.30.1") >= 0);
+    assert.ok(compareVersions(rangeFloor(PKG.devDependencies.zod), "4.6.6") >= 0);
+  });
+
   test("declares at least one override, and the lockfile honours every one", () => {
     const overrides = Object.entries(PKG.overrides ?? {});
     assert.ok(
