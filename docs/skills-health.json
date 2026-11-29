@@ -1,20 +1,20 @@
 {
   "schema": "skills-health/1",
-  "generatedAt": "2026-09-30T09:12:58.4951385Z",
+  "generatedAt": "2026-11-29T20:50:06.8008649Z",
   "repo": "RafaelGorski/Problem-Based-SRS",
-  "version": "2.7.0",
-  "canvasVersion": "1.1.5",
+  "version": "2.8.0",
+  "canvasVersion": "1.1.6",
   "overall": {
     "state": "passed",
     "suites": 6,
     "suitesRun": 4,
     "suitesFailed": 0,
     "suitesSkipped": 2,
-    "tests": 1380,
-    "pass": 1380,
+    "tests": 1424,
+    "pass": 1424,
     "fail": 0,
     "skipped": 0,
-    "durationSeconds": 86.1
+    "durationSeconds": 132.6
   },
   "suites": [
     {
@@ -25,40 +25,40 @@
       "pass": 1,
       "fail": 0,
       "skipped": 0,
-      "seconds": 0.3,
+      "seconds": 0.6,
       "reason": ""
     },
     {
       "name": "Canvas extension",
       "state": "passed",
       "command": "npm test",
-      "tests": 325,
-      "pass": 325,
+      "tests": 348,
+      "pass": 348,
       "fail": 0,
       "skipped": 0,
-      "seconds": 1.9,
+      "seconds": 2.8,
       "reason": ""
     },
     {
       "name": "Skill evals",
       "state": "passed",
       "command": "pwsh evals/scripts/run-tests.ps1",
-      "tests": 1013,
-      "pass": 1013,
+      "tests": 1030,
+      "pass": 1030,
       "fail": 0,
       "skipped": 0,
-      "seconds": 18.5,
+      "seconds": 52.4,
       "reason": ""
     },
     {
       "name": "Canvas e2e",
       "state": "passed",
       "command": "npm run test:e2e",
-      "tests": 41,
-      "pass": 41,
+      "tests": 45,
+      "pass": 45,
       "fail": 0,
       "skipped": 0,
-      "seconds": 65.2,
+      "seconds": 76.6,
       "reason": ""
     },
     {
@@ -87,25 +87,25 @@
   "maxContext": {
     "hardCap": 600,
     "softWatch": 500,
-    "state": "ok",
+    "state": "watch",
     "files": [
       {
         "file": "skills/problem-based-srs/SKILL.md",
-        "lines": 483,
-        "state": "ok",
-        "pctOfCap": 80.5
+        "lines": 503,
+        "state": "watch",
+        "pctOfCap": 83.8
       },
       {
         "file": "skills/problem-based-srs/reference/business-context.md",
-        "lines": 491,
+        "lines": 493,
         "state": "ok",
-        "pctOfCap": 81.8
+        "pctOfCap": 82.2
       },
       {
         "file": "skills/problem-based-srs/reference/complexity.md",
-        "lines": 272,
+        "lines": 274,
         "state": "ok",
-        "pctOfCap": 45.3
+        "pctOfCap": 45.7
       },
       {
         "file": "skills/problem-based-srs/reference/crm-example.md",
@@ -115,15 +115,15 @@
       },
       {
         "file": "skills/problem-based-srs/reference/functional-requirements.md",
-        "lines": 492,
+        "lines": 494,
         "state": "ok",
-        "pctOfCap": 82
+        "pctOfCap": 82.3
       },
       {
         "file": "skills/problem-based-srs/reference/live.md",
-        "lines": 91,
+        "lines": 93,
         "state": "ok",
-        "pctOfCap": 15.2
+        "pctOfCap": 15.5
       },
       {
         "file": "skills/problem-based-srs/reference/microer-example.md",
@@ -133,33 +133,39 @@
       },
       {
         "file": "skills/problem-based-srs/reference/needs.md",
-        "lines": 248,
+        "lines": 250,
         "state": "ok",
-        "pctOfCap": 41.3
+        "pctOfCap": 41.7
       },
       {
         "file": "skills/problem-based-srs/reference/problems.md",
-        "lines": 449,
+        "lines": 451,
         "state": "ok",
-        "pctOfCap": 74.8
+        "pctOfCap": 75.2
       },
       {
         "file": "skills/problem-based-srs/reference/software-glance.md",
-        "lines": 304,
+        "lines": 306,
         "state": "ok",
-        "pctOfCap": 50.7
+        "pctOfCap": 51
       },
       {
         "file": "skills/problem-based-srs/reference/software-vision.md",
-        "lines": 288,
+        "lines": 290,
         "state": "ok",
-        "pctOfCap": 48
+        "pctOfCap": 48.3
       },
       {
         "file": "skills/problem-based-srs/reference/validate.md",
-        "lines": 319,
+        "lines": 322,
         "state": "ok",
-        "pctOfCap": 53.2
+        "pctOfCap": 53.7
+      },
+      {
+        "file": "skills/problem-based-srs/reference/writing-style.md",
+        "lines": 166,
+        "state": "ok",
+        "pctOfCap": 27.7
       }
     ]
   }
