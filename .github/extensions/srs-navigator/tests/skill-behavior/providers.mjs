@@ -7,7 +7,7 @@
  * failed) so the suite is safe to run in CI without secrets.
  *
  * The provider packages are kept on their current compatible release line and
- * share the zod 3 peer supported by the AI SDK.
+ * share the Zod 4 peer supported by the AI SDK.
  */
 import { anthropic, createAnthropic } from "@ai-sdk/anthropic";
 import { google } from "@ai-sdk/google";

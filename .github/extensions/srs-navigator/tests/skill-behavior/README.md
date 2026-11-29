@@ -73,6 +73,16 @@ Because this suite is provider-gated (skipped without keys), the deterministic
 `tests/notation.test.mjs` asserts the contract *source* still requires dotted IDs.
 That way a hyphen-only rule cannot creep back in unnoticed while CI runs key-free.
 
+## Offline schema compatibility (`harness-schema.spec.mjs`)
+
+This suite runs without provider keys. It checks the Zod 4 schemas sent by the AI
+SDK, the default directory path, interview bounds and malformed inputs. A mocked
+model verifies tool decoding and interview-before-write tracing without network
+calls. The oversized-collection check guards the short-circuit fix for
+GHSA-mrhx-c7xc-m3w5. Run it with `npm run test:skill-schema`.
+It stays separate from the provider suite so the scheduled canary's executed
+scenario counts cannot include offline checks.
+
 ## Interpreting failures
 
 A regression is **"more failures than your baseline"**, not "any failure at
