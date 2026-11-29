@@ -5,6 +5,8 @@ render the current Problem-Based SRS specification as an interactive, force-dire
 graph. This is the UX layer for navigating the artifacts produced by the methodology
 skills (`business-context` → `customer-problems` → … → `functional-requirements`).
 
+> **Writing standard (STE):** The canvas shows the titles and descriptions of the specification. Write them, and every artifact that a canvas action creates or changes, in plain English. Use ASD-STE100 Simplified Technical English as the guideline: short sentences, one requirement or instruction in each sentence, the active voice, and one word for one meaning. Follow [`writing-style.md`](writing-style.md). STE does not change IDs, BCP 14 keywords, or the CP classification verbs.
+
 The canvas extension is installed **separately from these skills**. Its source lives at
 [`.github/extensions/srs-navigator/`](https://github.com/RafaelGorski/Problem-Based-SRS/tree/main/.github/extensions/srs-navigator)
 in the Problem-Based-SRS project, and it registers a canvas with id **`srs-navigator`**

@@ -45,6 +45,7 @@ When analyzing or working with this repository, **use the Problem-Based SRS meth
 | 5. Functional Requirements (HOW) | `skills/problem-based-srs/reference/functional-requirements.md` |
 | Validation | `skills/problem-based-srs/reference/validate.md` |
 | Complexity (Optional) | `skills/problem-based-srs/reference/complexity.md` |
+| Writing standard (STE, all steps) | `skills/problem-based-srs/reference/writing-style.md` |
 | Live canvas | `skills/problem-based-srs/reference/live.md` |
 | Orchestrator | `skills/problem-based-srs/SKILL.md` |
 | Agent | `agents/problem-based-srs/AGENT.md` |
@@ -179,6 +180,7 @@ Problem-Based-SRS/
 │           ├── functional-requirements.md  # Step 5: HOW
 │           ├── validate.md                 # Traceability validation (ZigZag)
 │           ├── complexity.md               # Optional: Axiomatic Design
+│           ├── writing-style.md            # STE (ASD-STE100) writing standard for all steps
 │           ├── live.md                     # Launch the SRS Navigator canvas (UX)
 │           └── {crm,microer}-example.md    # Case study walkthroughs
 ├── .github/extensions/

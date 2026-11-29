@@ -77,6 +77,7 @@ action (or `full`) to orchestrate the complete methodology end-to-end.
 | `functional-requirements` | `/problem-based-srs functional-requirements` | Step 5: Generate functional requirements |
 | `validate` | `/problem-based-srs validate` | Validate traceability across domains (ZigZag) |
 | `complexity` | `/problem-based-srs complexity` | Optional: Axiomatic Design quality analysis |
+| `writing-style` | `/problem-based-srs writing-style` | Review/rewrite artifacts in Simplified Technical English (ASD-STE100) |
 | `full` | `/problem-based-srs` | Run the complete methodology (Step 0 → Step 5) |
 
 ### How actions are dispatched
@@ -96,6 +97,7 @@ artifact, and follow it exactly:
 | `functional-requirements` | [`reference/functional-requirements.md`](reference/functional-requirements.md) |
 | `validate` | [`reference/validate.md`](reference/validate.md) |
 | `complexity` | [`reference/complexity.md`](reference/complexity.md) |
+| `writing-style` | [`reference/writing-style.md`](reference/writing-style.md) — STE writing standard for every step |
 | `live` | [`reference/live.md`](reference/live.md) — opens the SRS Navigator canvas (`/live`) |
 
 For a **full** run (bare `/problem-based-srs`), work through the steps in order,
@@ -125,6 +127,15 @@ the ID itself — reading an ID tells you what it descends from:
    valid and the tooling still reads them, but do NOT produce new ones.
 4. **Reference IDs verbatim in prose** (e.g. "Addresses CP.01") so traceability can be
    extracted automatically.
+
+### ✍️ Writing Standard: Simplified Technical English (MANDATORY)
+
+Every artifact, iteration, interview question, and summary in every step MUST be written
+in plain English that follows **ASD-STE100 Simplified Technical English (STE)** as the
+guideline: short sentences (20 words for requirements, 25 for descriptions), one
+requirement or instruction per sentence, the active voice, and one word for one meaning.
+Read [`reference/writing-style.md`](reference/writing-style.md) before you write. STE does
+NOT change IDs, BCP 14 keywords, or the CP classification verbs (`must/expects/hopes`).
 
 ## 📁 Saving Progress (CRITICAL)
 
@@ -479,6 +490,7 @@ For quick prototypes or MVPs:
 - **`functional-requirements`:** User has CNs + SV and needs functional requirements
 - **`validate`:** User needs to check traceability or consistency
 - **`complexity`:** User explicitly requests Axiomatic Design analysis
+- **`writing-style`:** User needs existing artifacts reviewed or rewritten in STE plain English
 
 ## Optional: Complexity Analysis
 

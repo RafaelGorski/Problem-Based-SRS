@@ -6,6 +6,8 @@
 
 > The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT", "SHOULD", "SHOULD NOT", "RECOMMENDED", "NOT RECOMMENDED", "MAY", and "OPTIONAL" in this document are to be interpreted as described in BCP 14 [RFC 2119](https://www.rfc-editor.org/rfc/rfc2119) [RFC 8174](https://www.rfc-editor.org/rfc/rfc8174) when, and only when, they appear in all capitals, as shown here.
 
+> **Writing standard (STE):** Write every artifact, interview question, and summary of this step in plain English. Use ASD-STE100 Simplified Technical English as the guideline: short sentences, one requirement or instruction in each sentence, the active voice, and one word for one meaning. Follow [`writing-style.md`](writing-style.md). STE does not change IDs, BCP 14 keywords, or the CP classification verbs.
+
 ---
 
 ## Position in Process
@@ -303,6 +305,7 @@ Before completing zig zag analysis:
 - [ ] Hierarchical IDs align (`CP.{n}` → `CN.{cp}.{n}` → `FR.{cp}.{cn}.{n}`)
 - [ ] No orphan requirements identified
 - [ ] Gaps documented with action items
+- [ ] Artifacts and this report follow the STE writing standard ([`writing-style.md`](writing-style.md) checklist); style findings listed with the artifact ID
 
 ---
 

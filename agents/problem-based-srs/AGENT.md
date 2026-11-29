@@ -76,8 +76,13 @@ dispatching to a step via an **action** argument:
 | `functional-requirements` | `/problem-based-srs functional-requirements` | Step 5: Generate functional requirements |
 | `validate` | `/problem-based-srs validate` | Validate traceability across domains (ZigZag) |
 | `complexity` | `/problem-based-srs complexity` | Optional: Axiomatic Design quality analysis |
+| `writing-style` | `/problem-based-srs writing-style` | Review/rewrite artifacts in Simplified Technical English (ASD-STE100) |
 | `live` | `/live` | Open the SRS Navigator canvas on the current spec |
 | `full` | `/problem-based-srs` | Run the complete methodology (Step 0 → Step 5) |
+
+> **Writing standard:** In every step, write artifacts, iterations, interview questions,
+> and summaries in plain English that follows ASD-STE100 Simplified Technical English as
+> the guideline (see the skill's `reference/writing-style.md`).
 
 ## How to Use This Agent
 
