@@ -179,6 +179,22 @@ The methodology is driven by a **single command**, `/problem-based-srs`, with an
 | `/problem-based-srs complexity` | Optional: Axiomatic Design quality analysis |
 | `/live` | Launch the **SRS Navigator** canvas to visualize the spec as an interactive graph |
 
+### Inspect a skill run
+
+Run `/problem-based-srs` or an individual command such as `/problem-based-srs problems`.
+In a trusted, hook-enabled Copilot CLI session, the plugin starts telemetry automatically
+and blocks an unrecorded completion. Install it with
+`copilot plugin install RafaelGorski/Problem-Based-SRS`. With Python 3.8+ and local command
+execution available, the skill reports a folder in the **current project**:
+`.srs-telemetry/<run>/`. Open `logs.json` for the event timeline,
+`traces.json` for completed steps, and `metrics.json` for counts and elapsed seconds.
+A run waiting for discovery answers already has logs; a missing end event is not success.
+The [recording and recovery guide](skills/problem-based-srs/TELEMETRY.md) applies to both
+repository and installed skills. Direct skill copies without the plugin or repository hooks
+remain best-effort; hook-disable policies, untrusted folders and interrupted processes are
+also outside the guarantee. No collector, API key, content capture or network export.
+The canvas and GitHub Pages aren't instrumented.
+
 ## Visualize it live
 
 This repository is **both** the methodology skill **and** the UX to navigate it. The
@@ -231,6 +247,12 @@ Ask your AI assistant to install. Specify the target directory:
 | GitHub Copilot | `Install the Problem-Based SRS skills from RafaelGorski/Problem-Based-SRS into .github/skills/` |
 | Claude Code | `Install the Problem-Based SRS skills from RafaelGorski/Problem-Based-SRS into .claude/skills/` |
 
+For Copilot CLI lifecycle enforcement, install the plugin rather than copying the skill:
+
+```shell
+copilot plugin install RafaelGorski/Problem-Based-SRS
+```
+
 ### Claude Code plugin
 
 Claude Code installs plugins **from a marketplace**, in two steps — register the catalog,
@@ -258,9 +280,9 @@ claude --plugin-dir ./Problem-Based-SRS
 
 ### Plugin release archive
 
-Both commands above need the repository on disk. Every methodology release also attaches
-**`problem-based-srs-v<version>.zip`** — the same plugin with no repository around it, for
-installing without `git`. The canvas app ships on its own `vX.Y.Z` tags interleaved with
+The local `--plugin-dir` workflow needs the repository on disk; marketplace installation
+does not. Every methodology release also attaches **`problem-based-srs-v<version>.zip`** —
+the same plugin with no repository around it, for installing without `git`. The canvas app ships on its own `vX.Y.Z` tags interleaved with
 the methodology's `vX.Y` ones, so check the title: methodology releases are named
 *🎉 Version …*. Download the asset from the
 [releases page](https://github.com/RafaelGorski/Problem-Based-SRS/releases).
@@ -274,12 +296,16 @@ directory *above* the one the plugin will occupy:
 | Project (one repo) | `vendor/` | `vendor/problem-based-srs/.claude-plugin/plugin.json` |
 
 Then point Claude Code at the extracted folder — `claude --plugin-dir ~/plugins/problem-based-srs`.
+For Copilot CLI, install the extracted plugin directory with
+`copilot plugin install ~/plugins/problem-based-srs`.
 
 What is inside, and how to use each piece on its own:
 
 | Path inside the archive | What it is |
 |-------------------------|------------|
+| `problem-based-srs/plugin.json` | the Copilot Agent Plugins manifest |
 | `problem-based-srs/.claude-plugin/plugin.json` | the plugin manifest |
+| `problem-based-srs/com.github.copilot/hooks/hooks.json` | Copilot CLI telemetry enforcement hooks |
 | `problem-based-srs/skills/problem-based-srs/` | the methodology skill and its `reference/<action>.md` files — copy this one folder into `.github/skills/` (Copilot) or `.claude/skills/` (Claude Code) to use the skill without the plugin wrapper |
 | `problem-based-srs/agents/problem-based-srs/` | the agent that orchestrates the actions |
 

@@ -168,6 +168,7 @@ function stageValidatableTree(marketplace) {
   fs.mkdirSync(path.join(dir, "skills", "problem-based-srs"), { recursive: true });
   fs.copyFileSync(path.join(repoRoot, "scripts/build-plugin.py"), path.join(dir, "scripts/build-plugin.py"));
   fs.copyFileSync(path.join(repoRoot, ".claude-plugin/plugin.json"), path.join(dir, ".claude-plugin/plugin.json"));
+  fs.copyFileSync(path.join(repoRoot, "plugin.json"), path.join(dir, "plugin.json"));
   fs.copyFileSync(
     path.join(repoRoot, "skills/problem-based-srs/SKILL.md"),
     path.join(dir, "skills/problem-based-srs/SKILL.md"),
@@ -324,7 +325,7 @@ describe("the README documents Claude Code commands that exist", () => {
   });
 
   it("never documents an install argument the command cannot parse", () => {
-    for (const arg of pluginInstallArguments(README)) {
+    for (const arg of pluginInstallArguments(section())) {
       assert.ok(
         !/^https?:/i.test(arg),
         `\`plugin install ${arg}\` cannot work: the command takes <plugin>@<marketplace>, ` +
@@ -452,6 +453,23 @@ describe("build-plugin.py validates the catalog", () => {
       "the catalog is optional to the *plugin*: validate must check it when present and stay " +
         "quiet when absent, or every consumer vendoring only plugin.json breaks",
     );
+  });
+
+  it("rejects Copilot manifest metadata that drifts from the Claude plugin", (t) => {
+    const probe = runValidate(repoRoot);
+    if (!probe) {
+      t.skip("no python interpreter available to run build-plugin.py");
+      return;
+    }
+    const dir = stageValidatableTree(null);
+    const manifestPath = path.join(dir, "plugin.json");
+    const manifest = JSON.parse(fs.readFileSync(manifestPath, "utf8"));
+    manifest.version = "0.0.1-stale";
+    fs.writeFileSync(manifestPath, JSON.stringify(manifest));
+    const res = runValidate(dir);
+    fs.rmSync(dir, { recursive: true, force: true });
+    assert.notEqual(res.status, 0, "manifest drift must fail validation");
+    assert.match(`${res.stdout}${res.stderr}`, /plugin\.json version does not match/);
   });
 });
 

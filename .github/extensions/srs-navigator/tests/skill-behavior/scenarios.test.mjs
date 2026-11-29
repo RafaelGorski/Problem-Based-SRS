@@ -13,7 +13,7 @@
  */
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
 import {
@@ -70,7 +70,7 @@ for (const modelId of resolveModelList()) {
           userPrompt:
             "Autopilot mode is active — work autonomously and don't stop unless required. " +
             "/problem-based-srs problems",
-          maxSteps: 12,
+          maxSteps: 22,
         });
         logTrace("S1", modelId, trace);
         assert.ok(
@@ -88,6 +88,15 @@ for (const modelId of resolveModelList()) {
           write < 0 || question < write,
           `Customer Problems were written before the interview — autopilot must not bypass it.\n${traceMessage(trace)}`,
         );
+        const out = join(workspace, ".srs-telemetry");
+        const runs = readdirSync(out).filter((name) => /^[0-9a-f]{32}$/.test(name));
+        assert.equal(runs.length, 1, "ordinary problems invocation must produce one run, not a demo");
+        const log = JSON.parse(readFileSync(join(out, runs[0], "logs.json"), "utf8"));
+        const events = log.resourceLogs[0].scopeLogs[0].logRecords.map((r) => r.body.stringValue);
+        assert.deepEqual(events.slice(0, 3), ["srs.run.started", "srs.action.started", "srs.interview.waiting"]);
+        const recordedWait = trace.toolCalls.findIndex(({ name, input }) =>
+          name === "run_command" && /telemetry\.py.*interview\.waiting/.test(input.command));
+        assert.ok(recordedWait >= 0 && recordedWait < question, "record the wait before asking, not retrospectively");
       } finally {
         cleanupWorkspace(workspace);
       }

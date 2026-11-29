@@ -36,18 +36,21 @@ for _stream in (sys.stdout, sys.stderr):
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 PLUGIN_MANIFEST = REPO_ROOT / ".claude-plugin" / "plugin.json"
+COPILOT_MANIFEST = REPO_ROOT / "plugin.json"
 MARKETPLACE_MANIFEST = REPO_ROOT / ".claude-plugin" / "marketplace.json"
 SKILLS_DIR = REPO_ROOT / "skills"
 CHANGELOG = REPO_ROOT / "CHANGELOG.md"
 
 # Paths included in the distributable archive (relative to repo root).
-# The release ships only what the agent needs at runtime: the plugin manifest,
-# the agent definition, and the skills it orchestrates (plus LICENSE for
-# compliance). README, CHANGELOG, AGENTS.md, lockfiles, tests, build scripts,
-# and docs/helper files are intentionally excluded.
+# The release ships both plugin manifests, their hook configurations, the agent
+# definition, and the skills it orchestrates (plus LICENSE for compliance).
+# README, CHANGELOG, AGENTS.md, lockfiles, tests, build scripts and docs are excluded.
 PACKAGE_INCLUDES = [
+    "plugin.json",
     ".claude-plugin",
     "agents",
+    "com.github.copilot",
+    "hooks",
     "skills",
     "settings.json",
     "LICENSE",
@@ -222,6 +225,13 @@ def validate(expected_version: str | None = None) -> dict:
 
     errors.extend(validate_marketplace(meta))
 
+    copilot_meta = _read_json(COPILOT_MANIFEST)
+    if copilot_meta.get("$schema") != "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json":
+        errors.append("plugin.json must use the Agent Plugins 1.0 schema")
+    for field in ("name", "version", "description", "license"):
+        if copilot_meta.get(field) != meta.get(field):
+            errors.append(f"plugin.json {field} does not match .claude-plugin/plugin.json")
+
     skill_count = 0
     for skill_dir in sorted(p for p in SKILLS_DIR.iterdir() if p.is_dir()):
         skill_md = skill_dir / "SKILL.md"
@@ -305,6 +315,8 @@ def package(version: str, out_dir: Path) -> Path:
                 file_count += 1
             else:
                 for path in sorted(src.rglob("*")):
+                    if ".srs-telemetry" in path.relative_to(src).parts:
+                        continue
                     if path.is_file():
                         arcname = f"{name}/{path.relative_to(REPO_ROOT).as_posix()}"
                         zf.write(path, arcname)
