@@ -55,6 +55,14 @@ import {
 /** The manifest that makes an extracted directory a plugin rather than a folder of files. */
 export const MANIFEST = ".claude-plugin/plugin.json";
 
+// Runtime helpers are part of an AgentSkill install. Only the shipped recorder
+// is exempt: an accidental build script under the same directory still fails.
+export function isPluginDevelopmentFile(file) {
+  return file !== "skills/problem-based-srs/scripts/telemetry.py" &&
+    (/(^|\/)(node_modules|evals|tests|scripts|dist|build|__pycache__)\//.test(file) ||
+     /(^|\/)(package-lock\.json|\.gitignore)$/.test(file));
+}
+
 /**
  * Find the plugin root: the directory containing the manifest.
  *
@@ -223,15 +231,11 @@ export function verifyPluginArchive(dir) {
 
   /* ---------------------------------------------------- nothing developmental shipped */
 
-  const unwanted = files.filter(
-    (f) =>
-      /(^|\/)(node_modules|evals|tests|scripts|dist|build)\//.test(f) ||
-      /(^|\/)(package-lock\.json|\.gitignore)$/.test(f),
-  );
+  const unwanted = files.filter(isPluginDevelopmentFile);
   check(
     "carries-no-development-tooling",
     unwanted.length === 0,
-    unwanted.length === 0 ? "no node_modules, tests, scripts or lockfiles" : unwanted.join(", "),
+    unwanted.length === 0 ? "no node_modules, tests, development scripts or lockfiles" : unwanted.join(", "),
   );
 
   /* ------------------------------------------------------- recorded, deliberately ungated */

@@ -32,6 +32,7 @@ import os from "node:os";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
+import { isPluginDevelopmentFile } from "../tools/verify-plugin-archive.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(here, "../..");
@@ -179,10 +180,7 @@ describe("the staged tree is derived from the packager, not restated", () => {
   it("carries no build tooling, tests or lockfiles", () => {
     // The canvas archive shipped 187 node_modules entries and the manifest that rebuilds
     // them (#73). The same question, asked of the plugin archive before it is published.
-    const unwanted = stagedFiles.filter((f) =>
-      /(^|\/)(node_modules|evals|tests|scripts|dist|build)\//.test(f) ||
-      /(^|\/)(package-lock\.json|\.gitignore)$/.test(f),
-    );
+    const unwanted = stagedFiles.filter(isPluginDevelopmentFile);
     assert.deepEqual(unwanted, [], "the install archive must not carry development tooling");
   });
 

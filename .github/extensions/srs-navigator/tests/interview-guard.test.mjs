@@ -73,6 +73,17 @@ describe("Discovery Interview guard: SKILL.md shared policy", () => {
       "SKILL.md must state autopilot does not waive the Discovery Interview",
     );
   });
+
+  it("wraps ordinary full and individual skill dispatch, not the canvas, before discovery", () => {
+    assert.match(skill, /bare, `full`, or an individual methodology\s+action/);
+    assert.match(skill, /\(TELEMETRY\.md\)[\s\S]*?`start` command before discovery/);
+    assert.match(skill, /not\*\* `\/live`, canvas tools or Pages/);
+    const protocol = read(resolve(canonicalDir, "TELEMETRY.md"));
+    for (const boundary of ["start full", "start ACTION", "enter RUN ACTION", "mark RUN interview.waiting",
+      "mark RUN interview.answered", "mark RUN artifact.saved", "enter RUN validate", "leave RUN error", "finish RUN ok"]) {
+      assert.ok(protocol.includes(`REC ${boundary}`), `missing skill recorder boundary: ${boundary}`);
+    }
+  });
 });
 
 describe("Discovery Interview guard: problems.md skip conditions are hardened", () => {

@@ -179,6 +179,17 @@ The methodology is driven by a **single command**, `/problem-based-srs`, with an
 | `/problem-based-srs complexity` | Optional: Axiomatic Design quality analysis |
 | `/live` | Launch the **SRS Navigator** canvas to visualize the spec as an interactive graph |
 
+### Inspect a skill run
+
+Run `/problem-based-srs` or an individual command such as `/problem-based-srs problems`.
+With Python 3.8+ and local command execution available, the skill reports a folder in the
+**current project**: `.srs-telemetry/<run>/`. Open `logs.json` for the event timeline,
+`traces.json` for completed steps, and `metrics.json` for counts and elapsed seconds.
+A run waiting for discovery answers already has logs; a missing end event is not success.
+The [recording and recovery guide](skills/problem-based-srs/TELEMETRY.md) applies to both
+repository and installed skills. No collector, API key, content capture or network export.
+The canvas and GitHub Pages aren't instrumented.
+
 ## Visualize it live
 
 This repository is **both** the methodology skill **and** the UX to navigate it. The

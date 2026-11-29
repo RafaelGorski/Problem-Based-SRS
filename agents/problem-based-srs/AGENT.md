@@ -81,6 +81,9 @@ dispatching to a step via an **action** argument:
 
 ## How to Use This Agent
 
+For methodology commands, dispatch through the [canonical skill](../../skills/problem-based-srs/SKILL.md)
+so its local recording protocol wraps the actual work, including individual actions.
+
 ### ⚠ File Creation Rule: ONE FILE AT A TIME
 
 **NEVER create multiple artifact files in parallel.** Always create files **one at a time, sequentially** — wait for each file to be saved before creating the next one. Batch/parallel file creation causes JSON serialization errors in tool calls when the combined content is too large.
