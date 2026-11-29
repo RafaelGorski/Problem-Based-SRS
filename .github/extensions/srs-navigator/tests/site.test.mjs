@@ -93,6 +93,18 @@ test.describe('Landing page — the release it advertises', () => {
 });
 
 test.describe('Documentation — current methodology actions', () => {
+  test('direct writing-style links clear the mobile navigation', async ({ page }) => {
+    await page.setViewportSize({ width: 420, height: 900 });
+    await page.goto('/docs.html#skill-writing-style');
+    await expect.poll(async () => {
+      const [navBox, cmdBox] = await Promise.all([
+        page.locator('.site-nav').boundingBox(),
+        page.locator('#skill-writing-style .feat-cmd').boundingBox(),
+      ]);
+      return cmdBox.y - (navBox.y + navBox.height);
+    }).toBeGreaterThanOrEqual(0);
+  });
+
   for (const width of [420, 768, 1280]) {
     test(`writing-style and recording links work at ${width}px`, async ({ page }) => {
       await page.setViewportSize({ width, height: 900 });
