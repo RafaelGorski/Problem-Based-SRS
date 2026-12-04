@@ -1,6 +1,6 @@
 {
   "name": "srs-navigator",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "description": "An interactive force-directed graph visualization for **Problem-Based SRS** specifications, running as a GitHub Copilot (GHCP) canvas extension.",
   "main": "index.js",
   "directories": {
