@@ -19,8 +19,8 @@ describe("CodeQL workflow", () => {
   });
 
   it("uses the supported CodeQL action and least required permissions", () => {
-    assert.match(workflow, /github\/codeql-action\/init@v3/);
-    assert.match(workflow, /github\/codeql-action\/analyze@v3/);
+    assert.match(workflow, /github\/codeql-action\/init@3ea06614dafe36dec890db3446326e0d40ce53d4/);
+    assert.match(workflow, /github\/codeql-action\/analyze@3ea06614dafe36dec890db3446326e0d40ce53d4/);
     assert.match(workflow, /permissions:\s*\n\s+contents:\s*read\s*\n\s+security-events:\s*write/);
     assert.match(workflow, /timeout-minutes:\s*\d+/);
   });

@@ -11,7 +11,8 @@
 //                    skills/problem-based-srs/reference/<action>.md (each step)
 // Bundled layout:    skills/<file>.md                              (flat, shipped)
 
-import { join } from "node:path";
+import { dirname, join } from "node:path";
+import { mkdir } from "node:fs/promises";
 
 // A skill body must look like a real SKILL.md (YAML front matter, optionally
 // preceded by an HTML build comment) or a reference action doc before we
@@ -30,31 +31,46 @@ export function isValidSkillContent(text) {
 export function buildLocalSkillSourcePath(fileName, repoRoot) {
   const skillDir = join(repoRoot, "skills", "problem-based-srs");
   if (fileName === "problem-based-srs.md") return join(skillDir, "SKILL.md");
+  if (fileName === "TELEMETRY.md" || fileName === "scripts/telemetry.py") {
+    return join(skillDir, fileName);
+  }
   return join(skillDir, "reference", fileName);
 }
 
-// Copy the canonical SKILL.md / reference/<action>.md from this monorepo into skillsDir.
+// Copy canonical methodology docs and required support files into skillsDir.
 // Returns { updated, failed, source: "local" }. Never throws for a single
 // file's failure — it is recorded in `failed` and the rest continue.
 export async function syncSkillsLocal({
   files,
+  supportFiles = [],
   skillsDir,
   repoRoot,
   readFileImpl,
   writeFileImpl,
+  mkdirImpl = mkdir,
 }) {
   const updated = [];
   const failed = [];
 
-  for (const file of files) {
+  for (const [file, isSkill] of [
+    ...files.map((file) => [file, true]),
+    ...supportFiles.map((file) => [file, false]),
+  ]) {
     const sourcePath = buildLocalSkillSourcePath(file, repoRoot);
+    const targetPath = join(skillsDir, file);
     try {
       const text = await readFileImpl(sourcePath, "utf-8");
-      if (!isValidSkillContent(text)) {
+      if (isSkill && !isValidSkillContent(text)) {
         failed.push({ file, error: "Source file is not a valid skill document" });
         continue;
       }
-      await writeFileImpl(join(skillsDir, file), text, "utf-8");
+      if (!isSkill && (typeof text !== "string" || text.length === 0)) {
+        failed.push({ file, error: "Source support file is empty or invalid" });
+        continue;
+      }
+      const targetDir = dirname(targetPath);
+      if (targetDir !== skillsDir) await mkdirImpl(targetDir, { recursive: true });
+      await writeFileImpl(targetPath, text, "utf-8");
       updated.push(file);
     } catch (e) {
       failed.push({ file, error: e.message });

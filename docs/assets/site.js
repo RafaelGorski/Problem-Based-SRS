@@ -18,6 +18,22 @@
         document.querySelectorAll('.reveal').forEach(function (el) { observer.observe(el); });
     }
 
+    // ── Sticky nav height ─────────────────────────────────────────
+    // The nav wraps onto several lines on narrow screens, so anchor offsets
+    // follow its measured height instead of a fixed guess.
+    var siteNav = document.querySelector('.site-nav');
+    if (siteNav) {
+        var setNavHeight = function () {
+            document.documentElement.style.setProperty('--nav-h', siteNav.offsetHeight + 'px');
+        };
+        setNavHeight();
+        if ('ResizeObserver' in window) {
+            new ResizeObserver(setNavHeight).observe(siteNav);
+        } else {
+            window.addEventListener('resize', setNavHeight);
+        }
+    }
+
     // ── Smooth scroll for in-page anchors ─────────────────────────
     document.querySelectorAll('a[href^="#"]').forEach(function (a) {
         var hash = a.getAttribute('href');

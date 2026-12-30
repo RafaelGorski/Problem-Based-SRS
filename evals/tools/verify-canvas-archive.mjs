@@ -101,7 +101,7 @@ export async function verifyCanvasArchive(archiveFile, { keepExtracted = false }
     record.manifest = { name: manifest.name ?? null, version: manifest.version ?? null, sha256: sha256(manifestFile) };
     check(checks, "archive-root-matches-packager", path.basename(root) === ARCHIVE_ROOT, `${path.basename(root)} vs ${ARCHIVE_ROOT}`);
     check(checks, "manifest-is-install-manifest", !manifest.devDependencies && !manifest.scripts && (!manifest.main || files.includes(manifest.main)), "no devDependencies/scripts and main resolves");
-    const unwanted = files.filter((f) => /(^|\/)(node_modules|scripts|tests)\//.test(f) || /(^|\/)(package-lock\.json|playwright\.config\.mjs|\.sync-state\.json)$/.test(f));
+    const unwanted = files.filter((f) => /^(node_modules|scripts|tests)\//.test(f) || /(^|\/)(package-lock\.json|playwright\.config\.mjs|\.sync-state\.json)$/.test(f));
     check(checks, "carries-no-development-artifacts", unwanted.length === 0, unwanted.length ? unwanted.join(", ") : "none");
     const link = flatLinkClosure(root, files);
     record.links = link;

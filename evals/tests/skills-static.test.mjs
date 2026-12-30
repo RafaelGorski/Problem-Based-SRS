@@ -88,6 +88,10 @@ const ACTION_TOKENS = {
     ["live-command", /\/live/],
     ["canvas", /canvas/i],
   ],
+  "writing-style": [
+    ["ste-guideline", /ASD-STE100/],
+    ["command-footer", /\/problem-based-srs writing-style/],
+  ],
 };
 
 const EXPECTED_ACTIONS = Object.keys(ACTION_TOKENS).sort();

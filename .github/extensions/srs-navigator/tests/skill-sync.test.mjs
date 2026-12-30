@@ -1,5 +1,4 @@
-// Unit tests for the skill-sync module: copying the canonical methodology skill
-// markdown from this monorepo's skills/problem-based-srs/ into the bundled copies.
+// Unit tests for copying canonical skill docs and their required support files.
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { isValidSkillContent, syncSkillsLocal, buildLocalSkillSourcePath } from "../lib/skill-sync.mjs";
@@ -38,6 +37,16 @@ describe("buildLocalSkillSourcePath", () => {
   it("maps the orchestrator to skills/problem-based-srs/SKILL.md", () => {
     const p = buildLocalSkillSourcePath("problem-based-srs.md", "/repo");
     assert.match(p.replace(/\\/g, "/"), /\/repo\/skills\/problem-based-srs\/SKILL\.md$/);
+  });
+  it("maps telemetry documents and scripts to the skill root", () => {
+    assert.match(
+      buildLocalSkillSourcePath("TELEMETRY.md", "/repo").replace(/\\/g, "/"),
+      /\/repo\/skills\/problem-based-srs\/TELEMETRY\.md$/,
+    );
+    assert.match(
+      buildLocalSkillSourcePath("scripts/telemetry.py", "/repo").replace(/\\/g, "/"),
+      /\/repo\/skills\/problem-based-srs\/scripts\/telemetry\.py$/,
+    );
   });
 });
 
@@ -90,5 +99,26 @@ describe("syncSkillsLocal", () => {
     assert.equal(result.updated.length, 0);
     assert.equal(result.failed.length, 1);
     assert.equal(writes.length, 0);
+  });
+
+  it("copies nested support files and creates their bundle directory", async () => {
+    const writes = [];
+    const directories = [];
+    const result = await syncSkillsLocal({
+      files: [],
+      supportFiles: ["scripts/telemetry.py"],
+      skillsDir: "/skills",
+      repoRoot: "/repo",
+      readFileImpl: async () => "local recorder source",
+      writeFileImpl: async (path, content) => { writes.push({ path, content }); },
+      mkdirImpl: async (path, options) => { directories.push({ path, options }); },
+    });
+
+    assert.deepEqual(result.updated, ["scripts/telemetry.py"]);
+    assert.deepEqual(result.failed, []);
+    assert.match(directories[0].path.replace(/\\/g, "/"), /\/skills\/scripts$/);
+    assert.deepEqual(directories[0].options, { recursive: true });
+    assert.match(writes[0].path.replace(/\\/g, "/"), /\/skills\/scripts\/telemetry\.py$/);
+    assert.equal(writes[0].content, "local recorder source");
   });
 });
