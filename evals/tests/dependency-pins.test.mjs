@@ -44,6 +44,18 @@ export function rangeFloor(range) {
 }
 
 describe("canvas dependency overrides are actually applied", () => {
+  test("unused jsondiffpatch stays removed and any transitive copies are patched", () => {
+    // ai v7 no longer needs it; keep the advisory floor if a future parent brings it back.
+    for (const field of ["dependencies", "devDependencies", "optionalDependencies", "overrides"]) {
+      assert.equal(PKG[field]?.jsondiffpatch, undefined, `remove unused jsondiffpatch from ${field}`);
+    }
+    assert.deepEqual(
+      resolvedVersions(LOCK, "jsondiffpatch").filter((version) => compareVersions(version, "0.7.2") < 0),
+      [],
+      "any transitive jsondiffpatch must resolve to 0.7.2 or later (GHSA-33vc-wfww-vjfv)",
+    );
+  });
+
   test("all Undici and Zod copies meet the security advisory floors", () => {
     for (const [name, floor] of [["undici", "7.30.1"], ["zod", "4.6.6"]]) {
       const versions = resolvedVersions(LOCK, name);
