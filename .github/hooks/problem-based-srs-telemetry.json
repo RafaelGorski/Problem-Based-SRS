@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "hooks": {
+    "UserPromptSubmit": [
+      {
+        "type": "command",
+        "powershell": "python -I skills/problem-based-srs/scripts/telemetry_hook.py UserPromptSubmit repository",
+        "bash": "python3 -I skills/problem-based-srs/scripts/telemetry_hook.py UserPromptSubmit repository",
+        "cwd": ".",
+        "timeoutSec": 10
+      }
+    ],
+    "Stop": [
+      {
+        "type": "command",
+        "powershell": "python -I skills/problem-based-srs/scripts/telemetry_hook.py Stop repository",
+        "bash": "python3 -I skills/problem-based-srs/scripts/telemetry_hook.py Stop repository",
+        "cwd": ".",
+        "timeoutSec": 10
+      }
+    ],
+    "SessionEnd": [
+      {
+        "type": "command",
+        "powershell": "python -I skills/problem-based-srs/scripts/telemetry_hook.py SessionEnd repository",
+        "bash": "python3 -I skills/problem-based-srs/scripts/telemetry_hook.py SessionEnd repository",
+        "cwd": ".",
+        "timeoutSec": 10
+      }
+    ]
+  }
+}

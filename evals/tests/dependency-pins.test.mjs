@@ -44,6 +44,32 @@ export function rangeFloor(range) {
 }
 
 describe("canvas dependency overrides are actually applied", () => {
+  test("unused jsondiffpatch stays removed and any transitive copies are patched", () => {
+    // ai v7 no longer needs it; keep the advisory floor if a future parent brings it back.
+    for (const field of ["dependencies", "devDependencies", "optionalDependencies", "overrides"]) {
+      assert.equal(PKG[field]?.jsondiffpatch, undefined, `remove unused jsondiffpatch from ${field}`);
+    }
+    assert.deepEqual(
+      resolvedVersions(LOCK, "jsondiffpatch").filter((version) => compareVersions(version, "0.7.2") < 0),
+      [],
+      "any transitive jsondiffpatch must resolve to 0.7.2 or later (GHSA-33vc-wfww-vjfv)",
+    );
+  });
+
+  test("all Undici and Zod copies meet the security advisory floors", () => {
+    for (const [name, floor] of [["undici", "7.30.1"], ["zod", "4.6.6"]]) {
+      const versions = resolvedVersions(LOCK, name);
+      assert.ok(versions.length > 0, `expected ${name} in the behavior harness dependency tree`);
+      assert.deepEqual(
+        versions.filter((version) => compareVersions(version, floor) < 0),
+        [],
+        `${name} must resolve to ${floor} or later throughout the lockfile`,
+      );
+    }
+    assert.ok(compareVersions(rangeFloor(PKG.overrides.undici), "7.30.1") >= 0);
+    assert.ok(compareVersions(rangeFloor(PKG.devDependencies.zod), "4.6.6") >= 0);
+  });
+
   test("declares at least one override, and the lockfile honours every one", () => {
     const overrides = Object.entries(PKG.overrides ?? {});
     assert.ok(
@@ -72,6 +98,11 @@ describe("canvas dependency overrides are actually applied", () => {
   test("the lockfile describes the package.json beside it", () => {
     // A lockfile generated from a different manifest is why the pin can look applied and
     // not be: npm only enforces overrides it was asked to resolve.
+    assert.equal(
+      LOCK.version,
+      PKG.version,
+      "package-lock.json's root version must match package.json",
+    );
     assert.equal(
       LOCK.packages?.[""]?.version,
       PKG.version,

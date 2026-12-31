@@ -204,9 +204,15 @@ describe("release trains — the rules are read from the pipelines, not restated
   });
 
   it("release-canvas.yml still creates the release at bump-version's tag", () => {
+    const publish = withoutComments(RELEASE_CANVAS).split(/\n\s+- name:/).find((step) => /gh release create/.test(step)) ?? "";
     assert.match(
-      RELEASE_CANVAS,
-      /gh release create "\$\{\{ steps\.bump\.outputs\.tag \}\}"/,
+      publish,
+      /BUMP_TAG:\s*\$\{\{\s*steps\.bump\.outputs\.tag\s*\}\}/,
+      "the release step must receive the bumped tag",
+    );
+    assert.match(
+      publish,
+      /gh release create "\$BUMP_TAG"/,
       "if the canvas train stops publishing the tag bump-version.mjs produced, the classifier's " +
         "canvas side has to move with it",
     );
@@ -285,7 +291,7 @@ describe("release trains — both pipelines enforce exclusive ownership", () => 
   it("classifies the tag bump-version.mjs just produced, not one written by hand", () => {
     assert.match(
       RELEASE_CANVAS,
-      /release-train\.mjs[^\n]*steps\.bump\.outputs\.tag/,
+      /BUMP_TAG:\s*\$\{\{\s*steps\.bump\.outputs\.tag\s*\}\}\s*\n\s*run:\s*node scripts\/release-train\.mjs --tag "\$BUMP_TAG"/,
       "the gate must read the same tag the release will publish",
     );
   });
@@ -425,10 +431,12 @@ describe("release trains — the classifier can be told which train it must be",
 
 describe("release trains — the CLI does not silently ignore what it was given", () => {
   it("accepts the tag as a bare argument, the form the runbook and issues use", () => {
-    const positional = runCli(["v2.7"]);
+    const currentPluginTag = pluginReleaseTag(MANIFEST.version);
+    assert.ok(currentPluginTag, "the manifest version must resolve to a plugin tag");
+    const positional = runCli([currentPluginTag]);
     assert.equal(positional.status, 0, positional.out);
     assert.match(positional.out, /train=plugin/);
-    const explicit = runCli(["--tag", "v2.7"]);
+    const explicit = runCli(["--tag", currentPluginTag]);
     assert.deepEqual(
       [positional.status, /train=(\w+)/.exec(positional.out)[1]],
       [explicit.status, /train=(\w+)/.exec(explicit.out)[1]],

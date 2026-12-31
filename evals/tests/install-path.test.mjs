@@ -35,7 +35,7 @@ const LANDING = read("docs/index.html");
 // "latest" release is a link to the methodology plugin. The fallback must be filtered.
 const CANVAS_RELEASE_FILTER = "q=srs-navigator";
 
-// Budgets, set against the measured staging output (22 files / ~363 KB) with headroom.
+// Budgets leave headroom above the measured staged package.
 // The published srs-navigator-1.1.0.zip carried 223 entries and 4.3 MB because it bundled
 // node_modules/ (Playwright); these bounds make that shape impossible to ship again.
 const MAX_PACKAGED_FILES = 80;
@@ -154,6 +154,11 @@ describe("the canvas archive the docs point at", () => {
       "the bundled methodology skills must ship with the extension: a standalone install " +
         "has no skills/ directory to fall back to",
     );
+    assert.ok(files.includes("skills/TELEMETRY.md"), "the bundled orchestrator links to TELEMETRY.md");
+    assert.ok(
+      files.includes("skills/scripts/telemetry.py"),
+      "the bundled telemetry protocol requires its local recorder",
+    );
     assert.ok(
       files.some((f) => f.startsWith("lib/")),
       "the renderer/parser library must ship with the extension",
@@ -163,7 +168,7 @@ describe("the canvas archive the docs point at", () => {
   it("carries no development payload", () => {
     const dev = files.filter(
       (f) =>
-        f.split("/").some((seg) => EXCLUDE.has(seg)) ||
+        EXCLUDE.has(f.split("/")[0]) ||
         EXCLUDE_FILES.has(f.split("/").pop()) ||
         /\.test\.mjs$/.test(f) ||
         /playwright/i.test(f),

@@ -10,7 +10,7 @@
  *
  * Each scenario:
  *   1. prepareWorkspace() — temp dir; copies the canonical skill's SKILL.md and
- *      reference/*.md into <ws>/reference (+ SKILL.md), and seeds fixture files.
+ *      runtime resources into the workspace and seeds fixture files.
  *   2. runTurn() — inlines SKILL.md as the system prompt and runs generateText
  *      with workspace-scoped tools (read, write, list, run_command, ask_user).
  *   3. Every tool call is recorded into a `trace` the tests assert on.
@@ -30,7 +30,6 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.resolve(__dirname, "..", "..", "..", "..", "..");
 const SKILL_DIR = path.join(REPO_ROOT, "skills", "problem-based-srs");
 const SKILL_MD = path.join(SKILL_DIR, "SKILL.md");
-const REFERENCE_DIR = path.join(SKILL_DIR, "reference");
 const MAX_CMD_OUTPUT_BYTES = 200_000;
 
 /** Read SKILL.md, strip YAML frontmatter, and prepend a short harness preamble. */
@@ -59,8 +58,7 @@ export const SKILL_BODY = loadSkillBody();
 export function prepareWorkspace({ files = {} } = {}) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "srs-skill-test-"));
   // Make the skill's reference files loadable by the agent's read tool.
-  fs.cpSync(REFERENCE_DIR, path.join(dir, "reference"), { recursive: true });
-  fs.copyFileSync(SKILL_MD, path.join(dir, "SKILL.md"));
+  fs.cpSync(SKILL_DIR, dir, { recursive: true });
   for (const [name, contents] of Object.entries(files)) {
     const target = path.join(dir, name);
     fs.mkdirSync(path.dirname(target), { recursive: true });
