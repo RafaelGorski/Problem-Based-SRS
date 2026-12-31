@@ -323,6 +323,8 @@ changes.
 - This is primarily a documentation repository
 - Any code examples should be language-agnostic where possible
 - Use clear, readable formatting in examples
+- Avoid speculative defensive fixes; address evidenced problems and required validation without adding unrelated safeguards.
+- Avoid unnecessary code comments; explain non-obvious intent or constraints when needed, following the surrounding style.
 
 ---
 
