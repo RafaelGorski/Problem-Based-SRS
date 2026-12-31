@@ -262,6 +262,13 @@ describe("CANARIES — each gate rejects the defect it exists to catch", () => {
     assert.equal(record.ok, false);
     assert.ok(failed(record, "carries-no-development-tooling"));
   });
+
+  it("rejects a local telemetry journal anywhere in a distributed tree", () => {
+    const record = verifyPluginArchive(fixture("leaked-run", {
+      ...healthyArchive(), "problem-based-srs/skills/problem-based-srs/.srs-telemetry/run/run.sqlite3": "private",
+    }));
+    assert.ok(failed(record, "carries-no-development-tooling"));
+  });
 });
 
 /* ---------------------------------------------------------- the archive we really ship */
@@ -280,10 +287,19 @@ describe("the archive this repository packages passes", () => {
     }
     const out = path.join(tmp, "real-zip");
     fs.mkdirSync(out, { recursive: true });
+    // Model a developer running the installed recorder from within a plugin's
+    // own tree. The packager must not distribute local evidence even in this case.
+    const source = path.join(tmp, "build-source");
+    for (const rel of [".claude-plugin", "agents", "skills", "scripts/build-plugin.py", "settings.json", "LICENSE"]) {
+      fs.cpSync(path.join(repoRoot, rel), path.join(source, rel), { recursive: true });
+    }
+    const localOnly = path.join(source, "skills/problem-based-srs/.srs-telemetry/run");
+    fs.mkdirSync(localOnly, { recursive: true });
+    fs.writeFileSync(path.join(localOnly, "logs.json"), "not for release");
     const res = spawnSync(
       python,
-      ["-B", path.join(repoRoot, "scripts/build-plugin.py"), "package", "--out-dir", out],
-      { encoding: "utf8", cwd: repoRoot, env: { ...process.env, PYTHONDONTWRITEBYTECODE: "1" } },
+      ["-B", path.join(source, "scripts/build-plugin.py"), "package", "--out-dir", out],
+      { encoding: "utf8", cwd: source, env: { ...process.env, PYTHONDONTWRITEBYTECODE: "1" } },
     );
     assert.equal(res.status, 0, `packaging failed:\n${res.stdout ?? ""}${res.stderr ?? ""}`);
 
@@ -291,18 +307,7 @@ describe("the archive this repository packages passes", () => {
     assert.ok(zip, "package() must emit an archive");
     const extracted = path.join(out, "extracted");
     fs.mkdirSync(extracted, { recursive: true });
-    const unzip =
-      process.platform === "win32"
-        ? spawnSync(
-            "powershell",
-            [
-              "-NoProfile",
-              "-Command",
-              `Expand-Archive -Force -LiteralPath '${path.join(out, zip)}' -DestinationPath '${extracted}'`,
-            ],
-            { encoding: "utf8" },
-          )
-        : spawnSync("unzip", ["-q", path.join(out, zip), "-d", extracted], { encoding: "utf8" });
+    const unzip = spawnSync(python, ["-I", "-m", "zipfile", "-e", path.join(out, zip), extracted], { encoding: "utf8" });
     assert.equal(unzip.status, 0, `could not extract the archive: ${unzip.stderr}`);
 
     const record = verifyPluginArchive(extracted);
@@ -313,6 +318,12 @@ describe("the archive this repository packages passes", () => {
     );
     assert.equal(record.manifest.name, "problem-based-srs");
     assert.ok(record.observed.actions >= 9, "the methodology's dispatch table shrank");
+    const helper = path.join(record.root, "skills/problem-based-srs/scripts/telemetry.py");
+    const project = fs.mkdtempSync(path.join(tmp, "consumer-"));
+    const start = spawnSync(python, ["-I", helper, "start", "validate"], { cwd: project, encoding: "utf8" });
+    assert.equal(start.status, 0, start.stderr);
+    const folder = path.join(project, JSON.parse(start.stdout).folder);
+    assert.ok(fs.statSync(path.join(folder, "metrics.json")).isFile(), "extracted recorder runs in the consumer project");
   });
 });
 

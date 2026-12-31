@@ -32,6 +32,7 @@ import os from "node:os";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
+import { isPluginDevelopmentFile } from "../tools/verify-plugin-archive.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(here, "../..");
@@ -112,7 +113,10 @@ export function stagePluginArchive(dest, { includes, rootName }) {
   for (const rel of includes) {
     const src = path.join(repoRoot, rel);
     if (!fs.existsSync(src)) continue;
-    fs.cpSync(src, path.join(root, rel), { recursive: true });
+    fs.cpSync(src, path.join(root, rel), {
+      recursive: true,
+      filter: (entry) => path.basename(entry) !== ".srs-telemetry",
+    });
   }
   return root;
 }
@@ -162,10 +166,13 @@ describe("the staged tree is derived from the packager, not restated", () => {
   });
 
   it("ships the plugin manifest, the agent and the skills", () => {
-    // These three are the plugin: without any one of them the extracted tree is not a
-    // Claude Code plugin at all. Asserted against the staged tree, not the include list,
-    // so a directory that exists but is empty still fails.
+    // Both manifests and the agent definitions are asserted against the staged tree,
+    // not the include list, so an empty directory cannot make this check pass.
     assert.ok(stagedExists(".claude-plugin/plugin.json"), "the manifest must be in the archive");
+    assert.ok(
+      stagedExists("plugin.json") && stagedExists("com.github.copilot/hooks/hooks.json"),
+      "the Copilot Agent Plugins manifest and hooks must be in the archive",
+    );
     assert.ok(
       stagedFiles.some((f) => f.startsWith("agents/") && f.endsWith("AGENT.md")),
       "the agent definition must be in the archive",
@@ -174,15 +181,17 @@ describe("the staged tree is derived from the packager, not restated", () => {
       stagedExists("skills/problem-based-srs/SKILL.md"),
       "the orchestrator skill must be in the archive",
     );
+    assert.ok(
+      stagedExists("hooks/hooks.json") &&
+        stagedExists("skills/problem-based-srs/scripts/telemetry_hook.py"),
+      "the packaged plugin must carry its telemetry enforcement hooks and handler",
+    );
   });
 
   it("carries no build tooling, tests or lockfiles", () => {
     // The canvas archive shipped 187 node_modules entries and the manifest that rebuilds
     // them (#73). The same question, asked of the plugin archive before it is published.
-    const unwanted = stagedFiles.filter((f) =>
-      /(^|\/)(node_modules|evals|tests|scripts|dist|build)\//.test(f) ||
-      /(^|\/)(package-lock\.json|\.gitignore)$/.test(f),
-    );
+    const unwanted = stagedFiles.filter(isPluginDevelopmentFile);
     assert.deepEqual(unwanted, [], "the install archive must not carry development tooling");
   });
 

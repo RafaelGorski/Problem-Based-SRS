@@ -21,6 +21,9 @@ const shot = (name) => path.join(EXT_ROOT, 'test-results', name);
 const manifest = JSON.parse(
   fs.readFileSync(path.join(REPO_ROOT, '.claude-plugin', 'plugin.json'), 'utf8'),
 );
+const healthSnapshot = JSON.parse(
+  fs.readFileSync(path.join(REPO_ROOT, 'docs/skills-health.json'), 'utf8'),
+);
 
 test.describe('Landing page — the evidence is reachable', () => {
   test('links the skills health dashboard from the navigation', async ({ page }) => {
@@ -81,13 +84,51 @@ test.describe('Landing page — the release it advertises', () => {
     await badge.screenshot({ path: shot('landing-version-badge.png') });
   });
 
-  test('the dashboard names the same version as the site badge', async ({ page }) => {
+  test('the dashboard preserves the versions of its recorded test run', async ({ page }) => {
     await page.goto('/skills-health.html');
-    // The dashboard used to print the canvas extension's VERSION while sitting one
-    // click from a badge showing the plugin version — two release trains, presented
-    // as one number.
-    await expect(page.locator('.sub')).toContainText(`v${manifest.version}`);
+    await expect(page.locator('.sub')).toContainText(`Problem-Based SRS v${healthSnapshot.version}`);
+    await expect(page.locator('.sub')).toContainText(`SRS Navigator v${healthSnapshot.canvasVersion}`);
+    await expect(page.locator('.sub')).toContainText(healthSnapshot.generatedAt.slice(0, 10));
   });
+});
+
+test.describe('Documentation — current methodology actions', () => {
+  test('direct writing-style links clear the mobile navigation', async ({ page }) => {
+    await page.setViewportSize({ width: 420, height: 900 });
+    await page.goto('/docs.html#skill-writing-style');
+    await expect.poll(async () => {
+      const [navBox, cmdBox] = await Promise.all([
+        page.locator('.site-nav').boundingBox(),
+        page.locator('#skill-writing-style .feat-cmd').boundingBox(),
+      ]);
+      return cmdBox.y - (navBox.y + navBox.height);
+    }).toBeGreaterThanOrEqual(0);
+  });
+
+  for (const width of [420, 768, 1280]) {
+    test(`writing-style and recording links work at ${width}px`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto('/docs.html');
+      const toggle = page.locator('.docs-sidebar-toggle');
+      if (await toggle.isVisible()) await toggle.click();
+      await page.locator('#docs-nav a[href="#skill-writing-style"]').click();
+      await expect(page.locator('#skill-writing-style')).toBeInViewport();
+      await expect(page.locator('#skill-writing-style')).toContainText('Confirm proposed rewrites with the user');
+      // The sticky nav wraps on narrow screens; the command must land below it, not under it.
+      const command = page.locator('#skill-writing-style .feat-cmd');
+      await expect.poll(async () => {
+        const [navBox, cmdBox] = await Promise.all([page.locator('.site-nav').boundingBox(), command.boundingBox()]);
+        return cmdBox.y - (navBox.y + navBox.height);
+      }, { timeout: 5000 }).toBeGreaterThanOrEqual(0);
+      await page.screenshot({ path: shot(`docs-writing-style-${width}.png`) });
+
+      if (await toggle.isVisible()) await toggle.click();
+      await page.locator('#docs-nav a[href="#auto-telemetry"]').click();
+      await expect(page.locator('#auto-telemetry')).toBeInViewport();
+      await expect(page.locator('#auto-telemetry')).toContainText('Nothing is transmitted by the recorder');
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+    });
+  }
 });
 
 test.describe('Landing page — how to actually get it', () => {

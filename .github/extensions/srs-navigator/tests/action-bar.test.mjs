@@ -268,6 +268,7 @@ describe("Action Bar: Action mapping correctness", () => {
     "complexity",
     "full",
     "validate",
+    "writing-style",
   ];
 
   const EXPECTED_MAPPINGS = {

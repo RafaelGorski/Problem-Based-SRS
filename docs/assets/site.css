@@ -927,7 +927,7 @@
 @media (min-width: 940px) {
     .docs-grid { grid-template-columns: 244px minmax(0, 1fr); gap: var(--space-2xl); align-items: start; }
 }
-.docs-grid [id] { scroll-margin-top: 5.5rem; }
+.docs-grid [id] { scroll-margin-top: calc(var(--nav-h, 5.5rem) + var(--space-md)); }
 
 /* Sidebar */
 .docs-sidebar { min-width: 0; }
@@ -1010,6 +1010,7 @@
 @media (min-width: 620px) { .qs-rail { grid-template-columns: repeat(3, 1fr); } }
 .qs-step {
     display: flex; flex-direction: column; gap: 0.4rem;
+    min-width: 0;
     padding: var(--space-md); border: 1px solid var(--surface-border);
     border-radius: 10px; background: var(--bg-elevated);
 }
@@ -1088,7 +1089,7 @@
 .feat-body { min-width: 0; }
 
 @media (max-width: 620px) {
-    .concept { grid-template-columns: 1fr; }
+    .concept { grid-template-columns: minmax(0, 1fr); }
     .concept-marker { display: none; }
     .doc-chooser a { grid-template-columns: 1fr; gap: 0.35rem; }
     .dc-cmd { white-space: normal; overflow-wrap: anywhere; }
