@@ -212,7 +212,7 @@ describe("scheduled workflow — the LLM suite runs somewhere real", () => {
   });
 
   it("keeps the evidence a failed model run produces", () => {
-    assert.match(WORKFLOW, /actions\/upload-artifact@v4/, "logs must be uploaded");
+    assert.match(WORKFLOW, /actions\/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02/, "logs must be uploaded");
     assert.match(WORKFLOW, /if:\s*always\(\)/, "including when the suite failed");
     assert.match(WORKFLOW, /retention-days:\s*\d+/, "with an explicit retention window");
   });

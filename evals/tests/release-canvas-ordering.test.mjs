@@ -390,8 +390,13 @@ describe("release-canvas.yml — a failed publish does not leave a version adver
       "a force-push here would destroy whatever moved the branch",
     );
     assert.match(
+      rollback?.body ?? "",
+      /COMMIT_SHA:\s*\$\{\{\s*steps\.commit\.outputs\.sha\s*\}\}/,
+      "the rollback must receive the bump commit",
+    );
+    assert.match(
       rollback?.command ?? "",
-      /git\s+revert\s+--no-edit\s+"?\$\{\{\s*steps\.commit\.outputs\.sha\s*\}\}/,
+      /git\s+revert\s+--no-edit\s+"\$COMMIT_SHA"/,
       "the revert must name the bump commit explicitly; reverting HEAD would revert " +
         "whatever happens to be checked out",
     );
@@ -407,8 +412,13 @@ describe("release-canvas.yml — a failed publish does not leave a version adver
     );
     const releaseStep = CANVAS_STEPS.find((s) => PUBLISHES.test(s.command));
     assert.match(
+      releaseStep?.body ?? "",
+      /COMMIT_SHA:\s*\$\{\{\s*steps\.commit\.outputs\.sha\s*\}\}/,
+      "the release step must receive the bump commit",
+    );
+    assert.match(
       releaseStep?.command ?? "",
-      /--target\s+"?\$\{\{\s*steps\.commit\.outputs\.sha\s*\}\}/,
+      /--target\s+"\$COMMIT_SHA"/,
       "the release must target the bump commit; targeting anything else tags a tree whose " +
         "VERSION is not the version being released",
     );

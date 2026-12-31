@@ -204,9 +204,15 @@ describe("release trains — the rules are read from the pipelines, not restated
   });
 
   it("release-canvas.yml still creates the release at bump-version's tag", () => {
+    const publish = withoutComments(RELEASE_CANVAS).split(/\n\s+- name:/).find((step) => /gh release create/.test(step)) ?? "";
     assert.match(
-      RELEASE_CANVAS,
-      /gh release create "\$\{\{ steps\.bump\.outputs\.tag \}\}"/,
+      publish,
+      /BUMP_TAG:\s*\$\{\{\s*steps\.bump\.outputs\.tag\s*\}\}/,
+      "the release step must receive the bumped tag",
+    );
+    assert.match(
+      publish,
+      /gh release create "\$BUMP_TAG"/,
       "if the canvas train stops publishing the tag bump-version.mjs produced, the classifier's " +
         "canvas side has to move with it",
     );
@@ -285,7 +291,7 @@ describe("release trains — both pipelines enforce exclusive ownership", () => 
   it("classifies the tag bump-version.mjs just produced, not one written by hand", () => {
     assert.match(
       RELEASE_CANVAS,
-      /release-train\.mjs[^\n]*steps\.bump\.outputs\.tag/,
+      /BUMP_TAG:\s*\$\{\{\s*steps\.bump\.outputs\.tag\s*\}\}\s*\n\s*run:\s*node scripts\/release-train\.mjs --tag "\$BUMP_TAG"/,
       "the gate must read the same tag the release will publish",
     );
   });

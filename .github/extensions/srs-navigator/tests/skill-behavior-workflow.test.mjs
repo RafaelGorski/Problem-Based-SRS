@@ -21,7 +21,7 @@ function hasScheduledCanaryContract(yaml, source) {
     /exit 1/.test(yaml) &&
     /SRS_SKILL_BEHAVIOR_MODELS:\s*claude-3-5-haiku-latest/.test(yaml) &&
     /write-skill-behavior-summary\.mjs/.test(yaml) &&
-    /actions\/upload-artifact@v4/.test(yaml) &&
+    /actions\/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02/.test(yaml) &&
     /--test-reporter=tap/.test(packageJson.scripts["test:skill-behavior"]) &&
     /scenario 1: autopilot \+ clear README still runs the interview before writing CPs/.test(canary) &&
     /question >= 0/.test(canary) &&
@@ -66,6 +66,10 @@ describe("scheduled credentialed Discovery-Interview canary", () => {
     );
     assert.equal(
       hasScheduledCanaryContract(workflow.replace("exit 1", "exit 0"), scenario),
+      false,
+    );
+    assert.equal(
+      hasScheduledCanaryContract(workflow.replaceAll("actions/upload-artifact@", "other/upload-artifact@"), scenario),
       false,
     );
   });

@@ -169,7 +169,7 @@ describe("the plugin-train commands match what create-release.yml does", () => {
     // Derived, not restated: the workflow's checkout has no `ref:`, so it takes the
     // dispatched ref, and `gh workflow run` defaults to the default branch. If someone adds
     // an explicit `ref:` to the workflow, this test tells them the runbook needs rewriting.
-    assert.match(createRelease, /actions\/checkout@v\d/, "workflow no longer checks out");
+    assert.match(createRelease, /actions\/checkout@11d5960a326750d5838078e36cf38b85af677262/, "workflow no longer checks out");
     const checkoutBlock = createRelease.slice(createRelease.indexOf("actions/checkout@"));
     const nextStep = checkoutBlock.indexOf("\n      - ");
     assert.ok(
